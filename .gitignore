@@ -1,0 +1,9 @@
+# Environment
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Data and trained models (rebuilt by scripts/)
+data/
+models/
