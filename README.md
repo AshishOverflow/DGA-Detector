@@ -21,6 +21,7 @@ These call the venv's Python directly, so no activation is needed. (Running `.ve
 
 ```
 src/dga/     shared code: domain-label extraction, features, models, metrics
+config/      dataset.toml: pinned data versions, checksums, held-out families
 scripts/     pipeline, run in order:
   01_download.py       fetch Tranco + UMUDGA
   02_build_dataset.py  labels, dedupe, conflicts, splits -> data/processed/

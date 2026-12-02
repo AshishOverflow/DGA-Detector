@@ -1,0 +1,91 @@
+# Dataset config: the data versions and every build rule's parameters.
+# Read by scripts/01_download.py and scripts/02_build_dataset.py. See docs/design-decisions.md.
+
+[tranco]
+# Q6: legitimate domains are the top 100k of one pinned Tranco list.
+# Approved 2026-12-02: list JZYLY, created 2026-12-01, a 30-day Dowdall average
+# (2026-11-02 to 2026-12-01) of CrUX, Farsight, Majestic, Radar and Umbrella,
+# filtered to pay-level domains. https://tranco-list.eu/list/JZYLY
+list_id = "JZYLY"
+top_n = 100000
+# sha256 of the downloaded top-100k CSV, recorded on the first download.
+sha256 = "becd775510e732f5ba31bc2d4d9915caff7ed05cc3845855036c3d3fe6aef446"
+
+[umudga]
+# Q7: DGA domains from UMUDGA, Mendeley Data dataset y8ph45msv8, version 1 (MIT licence).
+doi = "10.17632/y8ph45msv8.1"
+version = 1
+# One file per DGA variant: 'Fully Qualified Domain Names/<variant>/list/10000.txt'.
+# File IDs and sha256 values as published by Mendeley's public API for this version.
+files = [
+  { variant = "alureon", file_id = "6980405f-cd54-48f3-888f-b8e9c22817d7", sha256 = "59212a00719f24c2adf7a0b6c4802c94d1686ceb3c5e0a34923622ee8deab342" },
+  { variant = "banjori", file_id = "32ef1595-2cb9-4619-bac8-28fbcedafd77", sha256 = "0f1a7048067c0d030d02d658e3b6f35152597495c47539e0fa6e4423d916a7ff" },
+  { variant = "bedep", file_id = "0b1da563-27cb-45d5-b49b-fc630717ac94", sha256 = "cb23b12a16c48e69fbec01ae850076bf7bd20aaedce9f79f5e47ac2acac729ce" },
+  { variant = "ccleaner", file_id = "d32030a3-1a03-43e7-9f8d-5371c556229b", sha256 = "bfba45646455098d9d6f4ffcf3f8207d3079d40692e13b62eff2b9b9c54fc491" },
+  { variant = "chinad", file_id = "34d2221b-18fa-4261-8a3b-afd3f8f7930e", sha256 = "77398394c641deab953a126d6df4ccf77dea5a99c0dd79a5285ae4371ec3b41a" },
+  { variant = "corebot", file_id = "d2335b23-5bbf-4921-987e-5c7a9fd6d891", sha256 = "d30ab70c63af086ab6a02e59ca58bff23dc1eb4a529b39b9520e72030d98f3dd" },
+  { variant = "cryptolocker", file_id = "6738f69d-4a02-42f1-9da1-8b6d3827e2f4", sha256 = "9102e995370df3fb8ffa37a9762ec639bc6977ab27e0a0552c65ac6d6e580379" },
+  { variant = "dircrypt", file_id = "2a057d14-355d-4aa6-bedd-2d83560d559a", sha256 = "76359a72af450e523090c2292938ca3ebe351ea9a9d7b0bd262ac91052b67803" },
+  { variant = "dyre", file_id = "45edc396-1099-42c0-b71d-3341255a1426", sha256 = "f6d998765b6e38a82971eec7906ebd66282b1fb7b964b15a7e0ac82bbd108a41" },
+  { variant = "fobber_v1", file_id = "5ba16370-a578-428f-bf8d-7958d6acde2b", sha256 = "e59576d13465479ee268aaee8a0d8ad93d22aa7c2698f3cee9c241db5d13e79c" },
+  { variant = "fobber_v2", file_id = "a17b97fe-20a8-48b8-a977-1343e56852bf", sha256 = "0e92c30d95a66cf4a754a091e3faec36be676093b053c38f8a8b9280da864aaf" },
+  { variant = "gozi_gpl", file_id = "2ab591c0-a9bf-4aac-bd53-a38b7a56f04b", sha256 = "5df353443154e7546137a4178baf5b6c044cb2d10017b56f22942323d94183f6" },
+  { variant = "gozi_luther", file_id = "c6c296c5-f8f1-425a-8985-75ef979ee382", sha256 = "2e38dd79a13c09a9b1b893d51493889b2d2be8e34293021618b60808bf8e8c6c" },
+  { variant = "gozi_nasa", file_id = "19b10fbb-030f-4f96-adb2-7ba254f6da90", sha256 = "b3fadc6130b90d992fa606145c67bc98ae2525d659007ded6b69e075e252ad83" },
+  { variant = "gozi_rfc4343", file_id = "ef02ee26-e475-4a7a-ace1-099d3ca29497", sha256 = "d7936f49c632b03de7493a25bdc9d30b9c4e9999cee5549aeaf1ffc3b0fcdb7e" },
+  { variant = "kraken_v1", file_id = "39a39f0f-35f1-4c34-b01b-c40278d32408", sha256 = "995d1d64308eefa1f48b883de7fe6034b66aea560e5a61fbb13af581086000f3" },
+  { variant = "kraken_v2", file_id = "4787ea53-b156-4a7d-ab29-410ae7bbaa87", sha256 = "5178352935730b22b9be2307fe81f01e87df58bfe777237138e297d1fc2bfa39" },
+  { variant = "locky", file_id = "d78201a7-587b-465e-9510-252d56f1551f", sha256 = "9276e6e88b35f050351eefce1d01d883c6ea87ca78e66eeb569b86d52cc0a93f" },
+  { variant = "matsnu", file_id = "0616de9e-f9f5-4a59-8b38-3fa6c4963e3f", sha256 = "bfa5392fee115134d727ba95d69ee21c56a406a6fbec6ba0118c0ec13a6c76d5" },
+  { variant = "murofet_v1", file_id = "4b72b198-cd83-4e54-b9b4-3343c996b0da", sha256 = "9cb25e713f3af944042aad562eff8eea185770a897a45adf718ee5e384470ea9" },
+  { variant = "murofet_v2", file_id = "66728429-3995-4e58-881b-7098bd85d61c", sha256 = "182b578f48ff00232cfe7f9320e5ca714123d30cbe737c48bfb8c3d6d427e64d" },
+  { variant = "murofet_v3", file_id = "a6858a04-d3e3-4a60-a7ce-f92a3e40bb27", sha256 = "a6086f4bb4a30d61a95e0d1751efee39a0c690d12a9f5a4f9c8bf0e59a8867f0" },
+  { variant = "necurs", file_id = "3052c3c9-8be5-4d81-ba35-e85f2567dbe1", sha256 = "c4cdd6404742579ef377863f52c68c85bcbc1eb56e18e228f7c78e297a5972b5" },
+  { variant = "nymaim", file_id = "d5007de8-8b23-40df-b502-272018373942", sha256 = "ed3cc6fe5fcf37bfbc223d70eaca0bd1fdaa06e791225800255c0f810e6583b2" },
+  { variant = "padcrypt", file_id = "7092c451-1907-494a-8aac-6fdbf90b3533", sha256 = "2714ad96481231b5a847443a51f559344f807b7af19e07988dcdc6a1bf73c00f" },
+  { variant = "pizd", file_id = "66081df9-42fa-4635-8435-dcc30c0d1b45", sha256 = "531559d9f53f8327a78cb26689b1969e31faff6e52a3fafd9ec33322d8859975" },
+  { variant = "proslikefan", file_id = "6624570b-15e7-4fdd-b233-80701cd7851d", sha256 = "90a123e49fe591b1d1fb23c13a15251c205858232508ea2ee56b7ffb37d300fe" },
+  { variant = "pushdo", file_id = "cca6c171-4071-4183-842e-98aae7074ec2", sha256 = "357b308a201d249dcc8c1324296d6dea4da4f98482b4d960e17791375bd23990" },
+  { variant = "pykspa", file_id = "8da4209c-a383-490f-b709-e0d991df47aa", sha256 = "00e9ba2af7f265a7268dfbc5d42f1d2e5a9a8d5813062dee79365fab3507c6ce" },
+  { variant = "pykspa_noise", file_id = "dbaf56f7-ed91-419c-8734-0756029eadce", sha256 = "4160d02d5734d38b4a6aa7fa577ffc7771ebe78282ee02e4371c3c04e2767839" },
+  { variant = "qadars", file_id = "5a135bfd-e039-4969-bce8-c5f0a64992f5", sha256 = "581e3bf33f76287d8b2f1bd680cf98da685ff0a959f876e4ebff99a3fb38e9e5" },
+  { variant = "qakbot", file_id = "8e37af34-59e1-4032-81dc-29664d713776", sha256 = "3b57df7ed63359ee43fef8f06160dc46fa04978195a951e98b4af5010e4c71cd" },
+  { variant = "ramdo", file_id = "3aaa82c8-259b-4bc2-805a-e7624c6c0b09", sha256 = "66abd553ba1fd3b6a41f58becbe4aa2f9465dbec6a7036b3159410c9b36ac2e5" },
+  { variant = "ramnit", file_id = "39a6d990-e7e3-4fe8-a455-0783d7cfcfc3", sha256 = "f1ddd8cd067b9cc8daa23192ec17c47ea978ccf0cbc17790d663a285fb127520" },
+  { variant = "ranbyus_v1", file_id = "d0f2162b-4dd1-4bb9-a1ce-f273635825e7", sha256 = "cea30f47c67af718a17d4016c7e1ff3cab3f7bde78aa302e66f135183f233632" },
+  { variant = "ranbyus_v2", file_id = "ac57d260-befa-4d4c-9cc8-854d09785d0b", sha256 = "69a9b54968fd9570293b2f8ade940f8d024f614314bc56cc9652c1c6fdfd6e67" },
+  { variant = "rovnix", file_id = "85b74732-5ada-4058-a7a5-3221b4468775", sha256 = "3b9c0e8a36b4b3d418bac475e5c040e4224bee974da0f074e1bade2d3565434d" },
+  { variant = "shiotob", file_id = "bf44aa2b-82ac-49f1-8e2b-105909e54b8a", sha256 = "643b88d586bcf4f9c3fe171dcc40351850af238661b32dbcb873e68485a2516f" },
+  { variant = "simda", file_id = "7fe8fe34-9405-4bc4-9d94-0b9031abc1ff", sha256 = "24af347cee5a85a7d3f6c7989f642e7f0b34e6488d68d8d79ec164ead924faf0" },
+  { variant = "sisron", file_id = "67a477ab-2735-4e9b-bad0-94c0ba44a489", sha256 = "14ade91f1dbd36de17e4be6365507f4b50ec3885db71d2683ff33f6e74ec9c68" },
+  { variant = "suppobox_1", file_id = "6bbef325-a08e-46af-9f99-796502c51b47", sha256 = "41999ff336385fb27e413f7d593b62a26dca8e1ae5ce75d14ca49ece3f8d8fbf" },
+  { variant = "suppobox_2", file_id = "b3c6ed0e-024b-4b08-a888-ff29518e0aac", sha256 = "669d4d9cfa37f8333efc088e59dd80d02740619eca64ece2d011a001dc600c2c" },
+  { variant = "suppobox_3", file_id = "f3900f13-ec7e-44c3-b1f0-709cf84def10", sha256 = "5daa5bacf37c87ef395df31c92b143d7e2233373456bb9cdeff53476bea4d7e9" },
+  { variant = "symmi", file_id = "6e1ae339-9ba3-4399-9f3e-416b390bc978", sha256 = "9a0387cdf1ddbdd7e0b1b7ccc0fb9920ac429d9c4f809880991e21fd697b0f78" },
+  { variant = "tempedreve", file_id = "fb44e32a-5c09-4f63-b2d1-5b7ae384e4f2", sha256 = "99a5f4d23ab553194638110a2d5ad182c850519c18486e01ac6b7bbca87c789d" },
+  { variant = "tinba", file_id = "82ddbf36-8692-443b-adea-2e22ca607f82", sha256 = "ac69eba6a3892715c822d4c326e8013454ed3c51f4340a41fb203c3f23c274ff" },
+  { variant = "vawtrak_v1", file_id = "e205d9eb-55e5-425a-9aee-52f0dc7bce35", sha256 = "9d04aa5ffe93082dee403f202dbd5a29f9f815950f998a568e6fa5077e4d4b95" },
+  { variant = "vawtrak_v2", file_id = "079c40c7-cd6b-46fc-98ba-ea67656ab692", sha256 = "0ae4f11db718d23bf10f79f092f3ca99d8fdad2e54783c239a454f5d096f1514" },
+  { variant = "vawtrak_v3", file_id = "43872c72-18d6-438b-9052-82d81a53fea0", sha256 = "33b3c56fc45b57e3ea577e032b5ae16237aab227671104d12611612a5ee06f9f" },
+  { variant = "zeus-newgoz", file_id = "2617800d-bdb4-4be5-82a6-7ee8e383a0ce", sha256 = "4cc53cf5cbc174df3979d12bf19538d49d6194b09cc3987e9a9afbd86c307f39" },
+]
+
+[build]
+# Q15a: ~5 families (~10-15%) held out, at least one wordlist DGA family, all variants
+# of a family together. Approved 2026-12-02, before any model was trained.
+# One family per generator style, so the family-held-out test set covers each kind
+# of unseen DGA; none of them shares a domain label with another family:
+#   rovnix   wordlist DGA family (hasdeprivingabsolute)
+#   dyre     34-character hex hash (a0109fb40be0cd8352d7b12f5f944d9b70)
+#   murofet  letters and digits, 3 variants held out together
+#   necurs   random letters (imobaiuabuxwiyll)
+#   simda    short, pronounceable (bofabuk)
+held_out_families = ["dyre", "murofet", "necurs", "rovnix", "simda"]
+# Q7: cap each family (all variants together) so no family dominates.
+family_cap = 2500
+# Q5d: one slice of legitimate domains shared by both test sets (>= 20k).
+legit_test_size = 20000
+# Each class's share of validation and random test set; legit's random test share is legit_test_size.
+validation_fraction = 0.15
+random_test_fraction = 0.15
+seed = 20261202

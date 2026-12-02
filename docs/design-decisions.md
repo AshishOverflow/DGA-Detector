@@ -44,6 +44,14 @@ Terms used here are defined in [GLOSSARY.md](../GLOSSARY.md).
 - **Q21** Each run (model × seed) writes one JSON to `results/`. A report script builds the comparison table and plots. No MLflow/W&B.
 - **Q22** Local git. pytest tests for domain-label extraction, each feature on hand-computed examples, and no domain label in two splits.
 
-## Still open
-- The concrete held-out family list (apply Q15a once UMUDGA is downloaded).
-- The pinned Tranco list ID (pick when downloading).
+## Resolved (2026-12-02)
+- **Held-out families**: dyre, murofet, necurs, rovnix, simda (one per generator style; rovnix is the wordlist DGA family). Recorded in `config/dataset.toml`.
+- **Tranco list ID**: JZYLY. Recorded in `config/dataset.toml`.
+
+## Dataset build (ticket 02, 2026-12-02)
+- **DGA family = UMUDGA variant name before the first `_`** (`gozi_gpl`, `suppobox_1` → `gozi`, `suppobox`). Rows keep both `dga_family` and `dga_variant`. The cap and the held-out split work on families, so all variants move together.
+- **UMUDGA list size:** each variant's `10000.txt` list. With the 2,500 cap, bigger lists add nothing.
+- **Cross-family labels are resolved during deduplication, before the cap, using the full lists.** A label shared with a training family stays with the training family and is removed from the held-out family (Q15b). Otherwise the alphabetically first family keeps it. This differs from the spec's order (cap → held-out split → cross-family removal): a held-out label must count as "seen" even if the cap happened to drop it from the training family. In the 10k lists there are only 12 such labels, not the 551 UMUDGA documents for its full lists; the Pizd/Suppobox overlap does not occur in them.
+- **Public suffixes are registry-controlled only** (tldextract's bundled list, private suffixes off), as the glossary defines them. As a result Corebot and Symmi, which generate subdomains of a dynamic-DNS provider, reduce to the single label `ddns`. That label is also in Tranco (a label conflict), so both families drop out. The summary lists them under "families with no domains left".
+- **Split sizes:** each class's validation share is `validation_fraction` of that class. The DGA random test share is `random_test_fraction` per family. The legitimate side of both test sets is the fixed shared slice of `legit_test_size` (Q5d).
+- **Unicode input** is converted to its punycode label (`bücher.de` → `xn--bcher-kva`), the form DNS and both datasets use.

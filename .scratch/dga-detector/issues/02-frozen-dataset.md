@@ -23,11 +23,11 @@ Splits are written to disk once with a fixed seed.
 
 **Status:** ready-for-agent
 
-- [ ] One command downloads Tranco and UMUDGA into the untracked data area and verifies checksums. The Tranco list ID and UMUDGA version/DOI are recorded in the repo
-- [ ] One command builds and writes training, validation set, random test set and family-held-out test set. Each row has domain label, class, DGA family (DGA domains only) and public suffix
-- [ ] The build prints a summary: counts per split, class and family, plus how many duplicates, label conflicts, cross-family labels and unextractable inputs were removed
-- [ ] The held-out family list is proposed, approved by the learner and recorded before freezing
-- [ ] Tests (pytest, on tiny hand-made raw data, through the dataset builder as a whole) prove that:
+- [x] One command downloads Tranco and UMUDGA into the untracked data area and verifies checksums. The Tranco list ID and UMUDGA version/DOI are recorded in the repo
+- [x] One command builds and writes training, validation set, random test set and family-held-out test set. Each row has domain label, class, DGA family (DGA domains only) and public suffix
+- [x] The build prints a summary: counts per split, class and family, plus how many duplicates, label conflicts, cross-family labels and unextractable inputs were removed
+- [x] The held-out family list is proposed, approved by the learner and recorded before freezing
+- [x] Tests (pytest, on tiny hand-made raw data, through the dataset builder as a whole) prove that:
   - no domain label is in two splits
   - label conflicts are absent from both classes
   - held-out families are absent from training and validation
@@ -35,5 +35,9 @@ Splits are written to disk once with a fixed seed.
   - training is 1:1
   - both test sets share the same legitimate domains
   - suffix variants (`amazon.com`, `amazon.de`) collapse to one domain label
-- [ ] Domain-label extraction tests cover multi-part suffixes, subdomains, full URLs with scheme/path/port, uppercase, and input with no extractable label
-- [ ] Rebuilding with the same config and seed produces identical splits
+- [x] Domain-label extraction tests cover multi-part suffixes, subdomains, full URLs with scheme/path/port, uppercase, and input with no extractable label
+- [x] Rebuilding with the same config and seed produces identical splits
+
+## Comments
+
+- 2026-12-02: Done. `python scripts/01_download.py` fetches Tranco JZYLY (top 100k) and the 50 UMUDGA `10000.txt` variant lists, verifying sha256 (Mendeley's published hashes; Tranco's recorded on first download). `python scripts/02_build_dataset.py` writes the four splits and `summary.json` to `data/processed/` and prints the summary. Held-out families approved by the learner: dyre, murofet, necurs, rovnix, simda. Both pins live in `config/dataset.toml`. Result: training 52,500 + 52,500; validation 13,260 legit / 11,250 DGA; random test set 20,000 / 11,250; family-held-out test set 20,000 / 12,500. Corebot and Symmi drop out (they reduce to the label `ddns`); build decisions are recorded in `docs/design-decisions.md`.
