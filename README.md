@@ -2,6 +2,21 @@
 
 Feature-based vs character-level detection of DGA domains. See [the abstract](DGA_Detector_Abstract.md), [GLOSSARY.md](GLOSSARY.md) and [docs/design-decisions.md](docs/design-decisions.md).
 
+## Setup
+
+Needs Python 3.12 (other Python versions can stay installed). On Windows, from the project root:
+
+```powershell
+py -3.12 -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python -m pip install -e .
+.venv\Scripts\python -m pytest
+```
+
+These call the venv's Python directly, so no activation is needed. (Running `.venv\Scripts\activate` in PowerShell first needs `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.)
+
+`requirements.txt` pins every package. PyTorch is the CPU-only build, pulled from the PyTorch CPU index named at the top of that file. `pip install -e .` makes the `dga` package importable from `scripts/`, `app/` and `tests/`.
+
 ## Layout
 
 ```
@@ -13,7 +28,7 @@ scripts/     pipeline, run in order:
   04_evaluate.py       metrics -> results/*.json
   05_report.py         comparison table + plots
 app/         Streamlit demo
-tests/       pytest: extraction, features, split leakage
+tests/       pytest: environment, extraction, features, split leakage
 results/     one JSON per run (tracked)
 data/        raw + processed data (not tracked)
 models/      trained models (not tracked)
