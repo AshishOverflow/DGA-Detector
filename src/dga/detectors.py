@@ -13,6 +13,8 @@ import joblib
 import numpy as np
 from sklearn.linear_model import LogisticRegression
 
+from dga.features import FeatureStep
+
 
 class Detector:
     """Shared by all detectors. Subclasses set `name` and implement `fit` and `score`."""
@@ -58,7 +60,32 @@ class LengthBaseline(Detector):
         return self._model.predict_proba(_lengths(domain_labels))[:, 1]
 
 
-DETECTORS: dict[str, type[Detector]] = {d.name: d for d in (LengthBaseline,)}
+class EntropyBaseline(Detector):
+    """Baseline model: logistic regression on the domain label's Shannon entropy alone (Q9).
+
+    `feature_step` is the fitted feature step, so all eight feature values can be shown next to the score.
+    """
+
+    name = "ent"
+
+    def __init__(self, seed: int, C: float = 1.0):
+        super().__init__(seed, C=C)
+        self.feature_step = FeatureStep()
+        self._model = LogisticRegression(C=C, random_state=seed)
+
+    def fit(self, domain_labels, classes, validation=None):
+        self.feature_step.fit(domain_labels, classes)
+        self._model.fit(self._entropies(domain_labels), np.asarray(classes))
+        return self
+
+    def score(self, domain_labels):
+        return self._model.predict_proba(self._entropies(domain_labels))[:, 1]
+
+    def _entropies(self, domain_labels):
+        return self.feature_step.transform(domain_labels, names=["entropy"])
+
+
+DETECTORS: dict[str, type[Detector]] = {d.name: d for d in (LengthBaseline, EntropyBaseline)}
 
 
 def make_detector(name: str, seed: int, **hyperparameters) -> Detector:

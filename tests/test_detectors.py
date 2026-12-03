@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 
 from dga.detectors import DETECTORS, load_detector, make_detector
+from dga.features import FEATURE_NAMES
 
 # Short legitimate domain labels and long DGA domain labels, with some overlap in length.
 LABELS = ["google", "amazon", "bbc", "wikipedia", "github", "qzxkvbnmwrtplkjh", "a0109fb40be0cd83", "hasdeprivingabsolute", "imobaiuabuxwiyll", "news"]
@@ -52,3 +53,34 @@ def test_length_baseline_gives_labels_of_equal_length_equal_scores():
     scores = fitted("len").score(["google", "zzzzzz"])
 
     assert scores[0] == scores[1]
+
+
+def test_entropy_baseline_scores_higher_entropy_labels_as_more_likely_dga():
+    # The training DGA domains have the spread-out characters, so the score must rise with entropy alone.
+    scores = fitted("ent").score(["aaaa", "aabb", "abcd", "abcdefghijklmnop"])
+
+    assert scores[0] < scores[1] < scores[2] < scores[3]
+
+
+def test_entropy_baseline_gives_labels_of_equal_entropy_equal_scores():
+    # Both are two characters in equal shares (1 bit), with different length and characters.
+    scores = fitted("ent").score(["abab", "xyyxxyyxxy"])
+
+    assert scores[0] == scores[1]
+
+
+def test_entropy_baseline_shows_all_eight_feature_values_by_name():
+    features = fitted("ent").feature_step.features("google")
+
+    assert list(features) == list(FEATURE_NAMES)
+
+
+def test_validation_labels_never_reach_the_bigram_model():
+    # Legitimate validation labels are passed to fit for early stopping; the bigram score must not learn from them.
+    without = fitted("ent").feature_step
+    with_validation = make_detector("ent", seed=1).fit(
+        LABELS, CLASSES, validation=(["qzxkvbnm", "zzzzqqqq"], [0, 0])
+    ).feature_step
+
+    for label in ["qzxkvbnm", "google", "zzzz"]:
+        assert with_validation.features(label)["bigram_score"] == without.features(label)["bigram_score"]
