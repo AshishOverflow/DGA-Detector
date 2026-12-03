@@ -12,13 +12,17 @@ The result file holds model name, seed, hyperparameters, operating point, all me
 
 **Status:** ready-for-agent
 
-- [ ] Training the length-only baseline is one command taking model name and seed; the trained model is saved outside git
-- [ ] Evaluating writes one result file per (model, seed) with every field listed above
-- [ ] The operating point is chosen only from the validation set and reused unchanged on both test sets
-- [ ] Detector-interface tests: scores are probabilities, one per input, deterministic for a fixed seed, and identical after save/load
-- [ ] Evaluation tests on hand-built score/class arrays check that:
+- [x] Training the length-only baseline is one command taking model name and seed; the trained model is saved outside git
+- [x] Evaluating writes one result file per (model, seed) with every field listed above
+- [x] The operating point is chosen only from the validation set and reused unchanged on both test sets
+- [x] Detector-interface tests: scores are probabilities, one per input, deterministic for a fixed seed, and identical after save/load
+- [x] Evaluation tests on hand-built score/class arrays check that:
   - the operating point hits the target FPR
   - recall at the operating point is correct
   - per-family recall is correct
   - prevalence-adjusted precision reproduces the worked example (TPR 95%, FPR 1%, base rate 1% → ≈ 48.7%)
-- [ ] Running the three commands (train for 3 seeds, then evaluate) on the real frozen dataset produces three result files
+- [x] Running the three commands (train for 3 seeds, then evaluate) on the real frozen dataset produces three result files
+
+## Comments
+
+- 2026-12-03: Done. `python scripts/03_train.py len <seed>` saves `models/len_<seed>.joblib` (gitignored); `python scripts/04_evaluate.py len <seed>` writes `results/len_<seed>.json`. New modules: `dga.detectors` (interface + `LengthBaseline`), `dga.evaluation`, `dga.timing`. Seeds 1-3 give identical models and metrics: L-BFGS logistic regression has no randomness, so std will be 0 for `len`. Result at the operating point (threshold 0.9919, validation FPR 0.08%): recall 1.0% on the random test set, 31.3% on the family-held-out test set (dyre's 34-character hashes are long); ROC-AUC 0.82 / 0.84. The ticket's worked example "≈ 48.7%" is a typo: the formula gives 48.97%, which the test checks.

@@ -1,0 +1,359 @@
+{
+  "model": "len",
+  "seed": 1,
+  "hyperparameters": {
+    "C": 1.0
+  },
+  "operating_point": {
+    "threshold": 0.9918774693210907,
+    "target_fpr": 0.001,
+    "chosen_on": "validation"
+  },
+  "metrics": {
+    "validation": {
+      "legit_domains": 13260,
+      "dga_domains": 11250,
+      "recall": 0.010133333333333333,
+      "fpr": 0.0008295625942684766,
+      "prevalence_adjusted_precision": {
+        "0.01": 0.10983448970383401,
+        "0.001": 0.012079794537050291
+      },
+      "roc_auc": 0.8148532428355958,
+      "pr_auc": 0.7462350010879779,
+      "f1": 0.020043956043956045,
+      "accuracy_misleading": 0.5452060383516932,
+      "recall_per_family": {
+        "alureon": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "banjori": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "bedep": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "ccleaner": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "chinad": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "cryptolocker": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "dircrypt": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "fobber": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "gozi": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "kraken": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "locky": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "matsnu": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "nymaim": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "padcrypt": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "pizd": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "proslikefan": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "pushdo": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "pykspa": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "qadars": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "qakbot": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "ramdo": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "ramnit": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "ranbyus": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "shiotob": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "sisron": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "suppobox": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "tempedreve": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "tinba": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "vawtrak": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "zeus-newgoz": {
+          "recall": 0.304,
+          "dga_domains": 375
+        }
+      }
+    },
+    "random_test": {
+      "legit_domains": 20000,
+      "dga_domains": 11250,
+      "recall": 0.009955555555555556,
+      "fpr": 0.001,
+      "prevalence_adjusted_precision": {
+        "0.01": 0.09137262900265143,
+        "0.001": 0.009867189392771402
+      },
+      "roc_auc": 0.8207146177777778,
+      "pr_auc": 0.676019166242973,
+      "f1": 0.01968019680196802,
+      "accuracy_misleading": 0.642944,
+      "recall_per_family": {
+        "alureon": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "banjori": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "bedep": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "ccleaner": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "chinad": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "cryptolocker": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "dircrypt": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "fobber": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "gozi": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "kraken": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "locky": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "matsnu": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "nymaim": {
+          "recall": 0.0026666666666666666,
+          "dga_domains": 375
+        },
+        "padcrypt": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "pizd": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "proslikefan": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "pushdo": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "pykspa": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "qadars": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "qakbot": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "ramdo": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "ramnit": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "ranbyus": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "shiotob": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "sisron": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "suppobox": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "tempedreve": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "tinba": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "vawtrak": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "zeus-newgoz": {
+          "recall": 0.296,
+          "dga_domains": 375
+        }
+      }
+    },
+    "family_held_out_test": {
+      "legit_domains": 20000,
+      "dga_domains": 12500,
+      "recall": 0.31256,
+      "fpr": 0.001,
+      "prevalence_adjusted_precision": {
+        "0.01": 0.7594518417727669,
+        "0.001": 0.23831162889993593
+      },
+      "roc_auc": 0.839005728,
+      "pr_auc": 0.8358884060696689,
+      "f1": 0.4756802824618007,
+      "accuracy_misleading": 0.7349846153846153,
+      "recall_per_family": {
+        "dyre": {
+          "recall": 1.0,
+          "dga_domains": 2500
+        },
+        "murofet": {
+          "recall": 0.4524,
+          "dga_domains": 2500
+        },
+        "necurs": {
+          "recall": 0.0,
+          "dga_domains": 2500
+        },
+        "rovnix": {
+          "recall": 0.1104,
+          "dga_domains": 2500
+        },
+        "simda": {
+          "recall": 0.0,
+          "dga_domains": 2500
+        }
+      }
+    }
+  },
+  "latency": {
+    "domains_timed": 1000,
+    "median_ms": 0.2689000011741882,
+    "p95_ms": 0.7676000004721573
+  },
+  "throughput": {
+    "domains_per_batch": 31250,
+    "domains_per_second": 1307553.2645492584
+  },
+  "size": {
+    "file_bytes": 961
+  },
+  "machine": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+    "cpu_count": 22,
+    "python": "3.12.10"
+  },
+  "data": {
+    "tranco_list_id": "JZYLY",
+    "umudga_doi": "10.17632/y8ph45msv8.1",
+    "umudga_version": 1
+  },
+  "dataset_build": {
+    "held_out_families": [
+      "dyre",
+      "murofet",
+      "necurs",
+      "rovnix",
+      "simda"
+    ],
+    "family_cap": 2500,
+    "legit_test_size": 20000,
+    "validation_fraction": 0.15,
+    "random_test_fraction": 0.15,
+    "seed": 20261202
+  }
+}

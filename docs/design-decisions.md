@@ -55,3 +55,10 @@ Terms used here are defined in [GLOSSARY.md](../GLOSSARY.md).
 - **Public suffixes are registry-controlled only** (tldextract's bundled list, private suffixes off), as the glossary defines them. As a result Corebot and Symmi, which generate subdomains of a dynamic-DNS provider, reduce to the single label `ddns`. That label is also in Tranco (a label conflict), so both families drop out. The summary lists them under "families with no domains left".
 - **Split sizes:** each class's validation share is `validation_fraction` of that class. The DGA random test share is `random_test_fraction` per family. The legitimate side of both test sets is the fixed shared slice of `legit_test_size` (Q5d).
 - **Unicode input** is converted to its punycode label (`bücher.de` → `xn--bcher-kva`), the form DNS and both datasets use.
+
+## Evaluation (ticket 03, 2026-12-03)
+- **Operating point:** a domain is flagged when its score is strictly above the threshold. With n legitimate domains in the validation set, at most floor(0.001·n) may be flagged (13 of 13,260). Tied legitimate scores are flagged together or not at all, so the validation FPR can land below 0.1%, never above it.
+- **Prevalence-adjusted precision is null** when a model flags nothing on a set (0/0), rather than 0.
+- **PR-AUC is average precision** (scikit-learn `average_precision_score`).
+- **Timing:** latency is the median (and p95) of `score([label])` over 1,000 random-test-set domain labels; throughput is the fastest of 3 runs scoring the whole random test set in one call. Both go through the detector interface.
+- **Seeds and deterministic models:** the length-only baseline has no randomness, so its 3 seeds give identical results (std 0). It still runs 3 seeds, like every detector.
