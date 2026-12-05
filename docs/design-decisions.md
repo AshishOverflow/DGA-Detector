@@ -95,3 +95,10 @@ Terms used here are defined in [GLOSSARY.md](../GLOSSARY.md).
 - **Accuracy is labelled "misleading"** in its section heading and every column header.
 - **Wordlist DGA families for reporting**: gozi, matsnu, pizd, rovnix, suppobox (`dga.reporting.WORDLIST_FAMILIES`), from the glossary and the families confirmed during design. They are boxed, bold and tagged `[wordlist]` in the per-family heatmap.
 - **ROC curves use a log FPR axis** with the 0.1% operating FPR marked, since the region that matters is the far left. PR curves' precision uses each test set's class mix, so it is labelled as such; realistic precision is the prevalence-adjusted one in the table.
+
+## Streamlit demo (ticket 09, 2026-12-05)
+- **One command**: `streamlit run app/demo.py`. The page is layout only; `dga.demo` builds what it shows from the pipeline's own code: `extract_domain_label`, each detector's `score` and `feature_step`, and `dga.evaluation.is_flagged`, the flag rule `evaluate` uses (score above the operating point).
+- **Saved detectors** are every `models/<model>_<seed>.joblib`, in report order, each with the operating point frozen in `results/<model>_<seed>.json`. A model not yet evaluated is shown with its score but no verdict, since it has no operating point. The page reloads them when those files change.
+- **Every seed is listed**, not one per model: the seeds' operating points differ, and the demo shows exactly what was evaluated.
+- **Bad input is explained**, never dropped silently: `dga.extraction.why_no_domain_label` gives the reason (empty, IP address, no public suffix, only a public suffix, unusable characters or length). It shares one decision path with `extract_domain_label`, so the two can't disagree.
+- **Feature values** are shown for every detector with a feature step (Random Forest, XGBoost and the entropy-only baseline). They collapse to one column when all agree, which is the normal case, since every feature step is fitted on the same training split.

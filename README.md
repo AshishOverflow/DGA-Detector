@@ -28,9 +28,19 @@ scripts/     pipeline, run in order:
   03_train.py          train one model with one seed
   04_evaluate.py       metrics -> results/*.json, scores -> data/scores/
   05_report.py         comparison table + plots -> results/report/
-app/         Streamlit demo
+app/         Streamlit demo: .venv\Scripts\streamlit run app/demo.py
 tests/       pytest: environment, extraction, dataset, features, detectors, evaluation, reporting
 results/     one JSON per run, plus report/ (tracked)
 data/        raw + processed data, per-run scores for curves (not tracked)
 models/      trained models (not tracked)
 ```
+
+## Demo
+
+```powershell
+.venv\Scripts\streamlit run app/demo.py
+```
+
+Paste any domain, hostname or URL. The page shows the domain label the models classify, every saved detector's score
+(each model and seed in `models/`), whether each is flagged at its frozen operating point (from `results/`), and the
+eight feature values. It needs at least one trained model; a model not yet evaluated is shown without a verdict.

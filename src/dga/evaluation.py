@@ -42,6 +42,11 @@ def choose_operating_point(scores: ArrayLike, classes: ArrayLike, target_fpr: fl
     return float(legit[allowed])
 
 
+def is_flagged(scores: ArrayLike, threshold: float) -> np.ndarray:
+    """Which scores are flagged as DGA domains at an operating point: those above the threshold."""
+    return np.asarray(scores, dtype=float) > threshold
+
+
 def evaluate(scores: ArrayLike, classes: ArrayLike, families: ArrayLike, threshold: float) -> dict:
     """Every metric for one set of scores, at a frozen operating point chosen elsewhere (Q5b, Q5c).
 
@@ -51,7 +56,7 @@ def evaluate(scores: ArrayLike, classes: ArrayLike, families: ArrayLike, thresho
     which is not the real one; accuracy especially is reported only to show why it is not trusted.
     """
     scores, classes, families = np.asarray(scores, dtype=float), np.asarray(classes), np.asarray(families)
-    flagged = scores > threshold
+    flagged = is_flagged(scores, threshold)
     is_dga, is_legit = classes == 1, classes == 0
     recall = float(flagged[is_dga].mean())
     fpr = float(flagged[is_legit].mean())
