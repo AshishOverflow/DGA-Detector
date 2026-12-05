@@ -11,15 +11,26 @@ from pathlib import Path
 
 import joblib
 import numpy as np
+from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
+from xgboost import XGBClassifier
 
 from dga.features import FeatureStep
+from dga.tuning import Sampler, int_range, log_uniform
 
 
 class Detector:
-    """Shared by all detectors. Subclasses set `name` and implement `fit` and `score`."""
+    """Shared by all detectors. Subclasses set `name` and implement `fit` and `score`.
+
+    A tunable detector also sets `search_space`: hyperparameter name -> sampler, searched by `dga.tuning.tune`.
+    `tuning` is the tuning record of a tuned detector (None if it was not tuned); the train command sets
+    `training_seconds`, the wall-clock time of tuning plus training.
+    """
 
     name: str
+    search_space: dict[str, Sampler] = {}
+    tuning: dict | None = None
+    training_seconds: float | None = None
 
     def __init__(self, seed: int, **hyperparameters):
         self.seed = seed
@@ -85,7 +96,65 @@ class EntropyBaseline(Detector):
         return self.feature_step.transform(domain_labels, names=["entropy"])
 
 
-DETECTORS: dict[str, type[Detector]] = {d.name: d for d in (LengthBaseline, EntropyBaseline)}
+class FeatureModel(Detector):
+    """Feature-based model: a tree ensemble on all eight engineered features, unscaled (Q16).
+
+    `feature_step` is the fitted feature step, so all eight feature values can be shown next to the score.
+    """
+
+    def __init__(self, seed: int, **hyperparameters):
+        super().__init__(seed, **hyperparameters)
+        self.feature_step = FeatureStep()
+        self._model = self._classifier(seed, **hyperparameters)
+
+    def _classifier(self, seed, **hyperparameters):
+        raise NotImplementedError
+
+    def fit(self, domain_labels, classes, validation=None):
+        self.feature_step.fit(domain_labels, classes)
+        self._model.fit(self.feature_step.transform(domain_labels), np.asarray(classes))
+        # Train on every core, score on one, like the other detectors: a thread pool per call would dominate the
+        # single-domain latency and make the speed comparison unfair.
+        self._model.set_params(n_jobs=1)
+        return self
+
+    def score(self, domain_labels):
+        return self._model.predict_proba(self.feature_step.transform(domain_labels))[:, 1]
+
+
+class RandomForestModel(FeatureModel):
+    """Random Forest: bagged decision trees (story 42). Tuned: tree count and depth (Q12)."""
+
+    name = "rf"
+    search_space = {"n_estimators": int_range(50, 400), "max_depth": int_range(4, 30)}
+
+    def __init__(self, seed: int, n_estimators: int = 200, max_depth: int = 20):
+        super().__init__(seed, n_estimators=n_estimators, max_depth=max_depth)
+
+    def _classifier(self, seed, **hyperparameters):
+        return RandomForestClassifier(random_state=seed, n_jobs=-1, **hyperparameters)
+
+
+class XGBoostModel(FeatureModel):
+    """XGBoost: boosted decision trees (story 43). Tuned: tree count, depth and learning rate (Q12)."""
+
+    name = "xgb"
+    search_space = {
+        "n_estimators": int_range(50, 500),
+        "max_depth": int_range(2, 10),
+        "learning_rate": log_uniform(0.01, 0.3),
+    }
+
+    def __init__(self, seed: int, n_estimators: int = 200, max_depth: int = 6, learning_rate: float = 0.1):
+        super().__init__(seed, n_estimators=n_estimators, max_depth=max_depth, learning_rate=learning_rate)
+
+    def _classifier(self, seed, **hyperparameters):
+        return XGBClassifier(random_state=seed, n_jobs=-1, tree_method="hist", **hyperparameters)
+
+
+DETECTORS: dict[str, type[Detector]] = {
+    d.name: d for d in (LengthBaseline, EntropyBaseline, RandomForestModel, XGBoostModel)
+}
 
 
 def make_detector(name: str, seed: int, **hyperparameters) -> Detector:

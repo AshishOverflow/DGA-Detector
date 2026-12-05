@@ -54,6 +54,8 @@ def main() -> int:
         "model": args.model,
         "seed": args.seed,
         "hyperparameters": detector.hyperparameters,
+        "tuning": detector.tuning,
+        "training": {"seconds": detector.training_seconds, "includes_tuning": detector.tuning is not None},
         "operating_point": {"threshold": threshold, "target_fpr": TARGET_FPR, "chosen_on": "validation"},
         "metrics": metrics,
         "latency": single_domain_latency(detector, latency_labels),

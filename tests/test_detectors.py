@@ -84,3 +84,29 @@ def test_validation_labels_never_reach_the_bigram_model():
 
     for label in ["qzxkvbnm", "google", "zzzz"]:
         assert with_validation.features(label)["bigram_score"] == without.features(label)["bigram_score"]
+
+
+@pytest.mark.parametrize("name", ["rf", "xgb"])
+def test_feature_based_models_show_all_eight_feature_values_by_name(name):
+    features = fitted(name).feature_step.features("google")
+
+    assert list(features) == list(FEATURE_NAMES)
+
+
+@pytest.mark.parametrize("name", ["rf", "xgb"])
+def test_feature_based_models_score_a_random_label_above_a_legitimate_one(name):
+    scores = fitted(name).score(["facebook", "qxkzvbnmwrtpljhg"])
+
+    assert scores[0] < scores[1]
+
+
+@pytest.mark.parametrize(
+    ("name", "tuned"),
+    [("rf", {"n_estimators", "max_depth"}), ("xgb", {"n_estimators", "max_depth", "learning_rate"})],
+)
+def test_feature_based_models_search_tree_count_and_depth(name, tuned):
+    space = DETECTORS[name].search_space
+    detector = make_detector(name, seed=1, **{h: sample(np.random.default_rng(0)) for h, sample in space.items()})
+
+    assert set(space) == tuned
+    assert set(detector.hyperparameters) == tuned

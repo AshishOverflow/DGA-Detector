@@ -4,6 +4,8 @@ Usage: python scripts/03_train.py <model> <seed>        e.g. python scripts/03_t
 
 Models: see dga.detectors.DETECTORS. Reads data/processed/ (written by 02_build_dataset.py).
 The validation set is passed to fit for models that stop early on it; it never sets the operating point here.
+A detector with a search space is tuned first: TRIALS random-search trials, each judged on the validation set
+(dga.tuning). The chosen hyperparameters and the tuning record are saved with the model.
 """
 
 import argparse
@@ -13,10 +15,13 @@ from pathlib import Path
 
 from dga.dataset import load_split
 from dga.detectors import DETECTORS, make_detector
+from dga.tuning import tune
 
 ROOT = Path(__file__).resolve().parent.parent
 PROCESSED = ROOT / "data" / "processed"
 MODELS = ROOT / "models"
+# Q12: every tunable detector gets the same budget of random-search trials.
+TRIALS = 20
 
 
 def main() -> int:
@@ -28,14 +33,25 @@ def main() -> int:
     training = load_split(PROCESSED, "training")
     validation = load_split(PROCESSED, "validation")
 
-    detector = make_detector(args.model, seed=args.seed)
+    training_data = (list(training["domain_label"]), training["is_dga"].to_numpy())
+    validation_data = (list(validation["domain_label"]), validation["is_dga"].to_numpy())
+    search_space = DETECTORS[args.model].search_space
+
     start = time.perf_counter()
-    detector.fit(
-        list(training["domain_label"]),
-        training["is_dga"].to_numpy(),
-        validation=(list(validation["domain_label"]), validation["is_dga"].to_numpy()),
-    )
+    if search_space:
+        detector = tune(
+            lambda **hyperparameters: make_detector(args.model, seed=args.seed, **hyperparameters),
+            search_space,
+            trials=TRIALS,
+            training=training_data,
+            validation=validation_data,
+            seed=args.seed,
+        )
+        print(f"Tuned with {TRIALS} trials: best validation log loss {detector.tuning['best_validation_log_loss']:.4f}")
+    else:
+        detector = make_detector(args.model, seed=args.seed).fit(*training_data, validation=validation_data)
     seconds = time.perf_counter() - start
+    detector.training_seconds = seconds
 
     path = model_path(args.model, args.seed)
     detector.save(path)

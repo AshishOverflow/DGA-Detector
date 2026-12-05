@@ -62,3 +62,11 @@ Terms used here are defined in [GLOSSARY.md](../GLOSSARY.md).
 - **PR-AUC is average precision** (scikit-learn `average_precision_score`).
 - **Timing:** latency is the median (and p95) of `score([label])` over 1,000 random-test-set domain labels; throughput is the fastest of 3 runs scoring the whole random test set in one call. Both go through the detector interface.
 - **Seeds and deterministic models:** the length-only baseline has no randomness, so its 3 seeds give identical results (std 0). It still runs 3 seeds, like every detector.
+
+## Feature-based models and tuning (ticket 05, 2026-12-05)
+- **Tuning harness** (`dga.tuning.tune`): random search, 20 trials (`TRIALS` in `scripts/03_train.py`). Each trial fits on the training split and is judged by **log loss on the validation set**; the lowest wins and that trial's fitted model is the final model. The harness only receives the training split and the validation set. A detector is tunable when its class declares a `search_space`; the train command then tunes it.
+- **The search is seeded by the run seed**, so each of the 3 seeds may choose different hyperparameters. The spread across seeds then includes tuning luck, not only training randomness. Each result file records the chosen hyperparameters and every trial (`tuning`).
+- **Search spaces:** Random Forest: trees 50–400, depth 4–30. XGBoost: trees 50–500, depth 2–10, learning rate 0.01–0.3 (log scale). Everything else is the library default (XGBoost uses `tree_method="hist"`).
+- **Baseline models are not tuned.** Their only hyperparameter is logistic regression's `C`, which barely moves a one-feature model fitted on 105k domain labels; they keep the default `C=1`. Story 49's equal budget applies to the four compared models.
+- **Training time is recorded** in each result file (`training.seconds`, tuning included for tuned models), so "trains on CPU in minutes" (story 48) can be checked.
+- **Train on all cores, score on one:** tree ensembles train with `n_jobs=-1`, then switch to `n_jobs=1` for scoring, like the baselines. With a thread pool per call, Random Forest single-domain latency was ~33 ms of mostly thread overhead.
