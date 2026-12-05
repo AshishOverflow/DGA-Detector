@@ -10,3 +10,7 @@
 - [ ] The report table and plots are regenerated from those files and committed
 - [ ] A short written results summary in the README states which approach wins on each test set and how big the random vs family-held-out gap is for each, with the numbers it rests on. It notes where accuracy would have been misleading
 - [ ] Every number in the summary can be traced to a committed result file
+
+## Comments
+
+- 2026-12-05: The LSTM's 3 seeds were deferred here from ticket 06. Run `scripts/03_train.py lstm <seed>` then `scripts/04_evaluate.py lstm <seed>` for seeds 1–3. Each seed tunes 20 trials in parallel (one process per core). Expect roughly 10–20 min per seed (a single trial is ~4–5 min), not yet measured. Check that each result file records `training.history` and `size.parameter_count`.

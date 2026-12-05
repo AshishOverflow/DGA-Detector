@@ -13,6 +13,7 @@ from collections.abc import Callable, Sequence
 from typing import TYPE_CHECKING
 
 import numpy as np
+from joblib import Parallel, delayed
 from sklearn.metrics import log_loss
 
 if TYPE_CHECKING:  # detectors import the samplers below, so only import Detector for type hints
@@ -49,19 +50,25 @@ def tune(
     training: Split,
     validation: Split,
     seed: int,
+    jobs: int = 1,
 ) -> "Detector":
     """Fit one detector per trial on `training`; return the one with the lowest log loss on `validation`.
 
     That trial's detector is the final model: it was built with the run's seed and fitted on the training split.
     Its `tuning` attribute holds the tuning record.
+
+    `jobs` trials run at once, each in its own process (-1: one per core). Every trial is seeded on its own, so
+    the outcome is the same for any `jobs`. Only worth it for detectors that train on one core.
     """
     rng = np.random.default_rng(seed)
+    trial_hyperparameters = [{name: sample(rng) for name, sample in search_space.items()} for _ in range(trials)]
+    outcomes = Parallel(n_jobs=jobs, return_as="generator")(
+        delayed(_trial)(make_detector, hyperparameters, training, validation) for hyperparameters in trial_hyperparameters
+    )
+
     best: tuple[float, "Detector"] | None = None
     results = []
-    for _ in range(trials):
-        hyperparameters = {name: sample(rng) for name, sample in search_space.items()}
-        detector = make_detector(**hyperparameters).fit(*training, validation=validation)
-        loss = float(log_loss(validation[1], detector.score(validation[0]), labels=[0, 1]))
+    for hyperparameters, (loss, detector) in zip(trial_hyperparameters, outcomes):  # in trial order; only the best is kept
         results.append({"hyperparameters": hyperparameters, "validation_log_loss": loss})
         if best is None or loss < best[0]:
             best = (loss, detector)
@@ -75,3 +82,8 @@ def tune(
         "results": results,
     }
     return detector
+
+
+def _trial(make_detector, hyperparameters, training, validation) -> tuple[float, "Detector"]:
+    detector = make_detector(**hyperparameters).fit(*training, validation=validation)
+    return float(log_loss(validation[1], detector.score(validation[0]), labels=[0, 1])), detector

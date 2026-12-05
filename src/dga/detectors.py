@@ -11,26 +11,33 @@ from pathlib import Path
 
 import joblib
 import numpy as np
+import torch
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from xgboost import XGBClassifier
 
+from dga.characters import LSTMNetwork, encode, encode_split, parameter_count, predict_logits, train_network
 from dga.features import FeatureStep
-from dga.tuning import Sampler, int_range, log_uniform
+from dga.tuning import Sampler, choice, int_range, log_uniform, uniform
 
 
 class Detector:
     """Shared by all detectors. Subclasses set `name` and implement `fit` and `score`.
 
-    A tunable detector also sets `search_space`: hyperparameter name -> sampler, searched by `dga.tuning.tune`.
+    A tunable detector also sets `search_space`: hyperparameter name -> sampler, searched by `dga.tuning.tune`,
+    and `tuning_jobs`, how many trials run at once (-1: one per core; only for detectors that train on one core).
     `tuning` is the tuning record of a tuned detector (None if it was not tuned); the train command sets
-    `training_seconds`, the wall-clock time of tuning plus training.
+    `training_seconds`, the wall-clock time of tuning plus training. Character-level models also record
+    `training_history` (epochs run, validation loss per epoch) and `parameter_count`.
     """
 
     name: str
     search_space: dict[str, Sampler] = {}
+    tuning_jobs: int = 1
     tuning: dict | None = None
     training_seconds: float | None = None
+    training_history: dict | None = None
+    parameter_count: int | None = None
 
     def __init__(self, seed: int, **hyperparameters):
         self.seed = seed
@@ -152,8 +159,70 @@ class XGBoostModel(FeatureModel):
         return XGBClassifier(random_state=seed, n_jobs=-1, tree_method="hist", **hyperparameters)
 
 
+class CharacterModel(Detector):
+    """Character-level model: a neural network over the encoded characters of the domain label (dga.characters).
+
+    Trained by the shared loop: early stopping on the validation set's loss when `fit` is given one, keeping the
+    best epoch's weights. Subclasses build the network in `_network`. Training is seeded and runs on one thread,
+    so a seed gives the same model every time, on any machine and whether or not tuning trials run in parallel
+    (summing in a different thread order changes the last digits of the weights).
+
+    A small network on CPU trains no faster with more threads (each character is a step of its own), so tuning
+    trials run side by side instead, one per core.
+    """
+
+    tuning_jobs = -1
+
+    def __init__(self, seed: int, learning_rate: float, **hyperparameters):
+        super().__init__(seed, learning_rate=learning_rate, **hyperparameters)
+        self.network = None
+
+    def _network(self) -> torch.nn.Module:
+        raise NotImplementedError
+
+    def fit(self, domain_labels, classes, validation=None):
+        threads = torch.get_num_threads()
+        torch.set_num_threads(1)
+        try:
+            with torch.random.fork_rng():  # seed weights and dropout without touching the caller's random state
+                torch.manual_seed(self.seed)
+                self.network = self._network()
+                self.training_history = train_network(
+                    self.network,
+                    encode_split(domain_labels, classes),
+                    None if validation is None else encode_split(*validation),
+                    learning_rate=self.hyperparameters["learning_rate"],
+                    seed=self.seed,
+                )
+        finally:
+            torch.set_num_threads(threads)
+        self.parameter_count = parameter_count(self.network)
+        return self
+
+    def score(self, domain_labels):
+        # In float64: a float32 sigmoid rounds every logit above ~17 to exactly 1.0, tying the top scores.
+        return torch.sigmoid(predict_logits(self.network, *encode(domain_labels)).double()).numpy()
+
+
+class LSTMModel(CharacterModel):
+    """LSTM: reads the domain label one character at a time (story 44). Tuned: learning rate, dropout, hidden size."""
+
+    name = "lstm"
+    search_space = {
+        "learning_rate": log_uniform(3e-4, 1e-2),
+        "dropout": uniform(0.0, 0.5),
+        "hidden_size": choice([32, 64, 96, 128]),
+    }
+
+    def __init__(self, seed: int, learning_rate: float = 1e-3, dropout: float = 0.2, hidden_size: int = 64):
+        super().__init__(seed, learning_rate=learning_rate, dropout=dropout, hidden_size=hidden_size)
+
+    def _network(self):
+        return LSTMNetwork(hidden_size=self.hyperparameters["hidden_size"], dropout=self.hyperparameters["dropout"])
+
+
 DETECTORS: dict[str, type[Detector]] = {
-    d.name: d for d in (LengthBaseline, EntropyBaseline, RandomForestModel, XGBoostModel)
+    d.name: d for d in (LengthBaseline, EntropyBaseline, RandomForestModel, XGBoostModel, LSTMModel)
 }
 
 

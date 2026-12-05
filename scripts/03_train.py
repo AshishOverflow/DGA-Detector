@@ -5,7 +5,8 @@ Usage: python scripts/03_train.py <model> <seed>        e.g. python scripts/03_t
 Models: see dga.detectors.DETECTORS. Reads data/processed/ (written by 02_build_dataset.py).
 The validation set is passed to fit for models that stop early on it; it never sets the operating point here.
 A detector with a search space is tuned first: TRIALS random-search trials, each judged on the validation set
-(dga.tuning). The chosen hyperparameters and the tuning record are saved with the model.
+(dga.tuning), several at once if the detector declares `tuning_jobs`. The chosen hyperparameters and the tuning
+record are saved with the model.
 """
 
 import argparse
@@ -46,6 +47,7 @@ def main() -> int:
             training=training_data,
             validation=validation_data,
             seed=args.seed,
+            jobs=DETECTORS[args.model].tuning_jobs,
         )
         print(f"Tuned with {TRIALS} trials: best validation log loss {detector.tuning['best_validation_log_loss']:.4f}")
     else:
@@ -56,6 +58,9 @@ def main() -> int:
     path = model_path(args.model, args.seed)
     detector.save(path)
     print(f"Trained {args.model} (seed {args.seed}, {detector.hyperparameters}) on {len(training):,} domain labels in {seconds:.1f}s")
+    if detector.training_history is not None:
+        h = detector.training_history
+        print(f"Final model: {h['epochs']} epochs, best epoch {h['best_epoch']}, {detector.parameter_count:,} parameters")
     print(f"Saved {path.relative_to(ROOT)}")
     return 0
 

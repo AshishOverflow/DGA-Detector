@@ -84,3 +84,14 @@ def test_samplers_stay_within_their_ranges():
     assert {d["n"] for d in draws} == {3, 4, 5}
     assert all(isinstance(d["n"], int) for d in draws)
     assert all(0.01 <= d["lr"] <= 0.3 for d in draws)
+
+
+def test_trials_run_in_parallel_give_the_same_outcome_as_run_one_by_one():
+    space = {"p": uniform(0.05, 0.95)}
+    serial = run(trials=6, space=space).tuning
+    parallel = tune(
+        lambda **h: ConstantDetector(seed=1, **h), space, trials=6, training=TRAINING, validation=VALIDATION,
+        seed=1, jobs=2,
+    ).tuning
+
+    assert parallel == serial

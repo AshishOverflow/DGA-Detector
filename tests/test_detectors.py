@@ -2,6 +2,7 @@
 
 import numpy as np
 import pytest
+from sklearn.metrics import log_loss
 
 from dga.detectors import DETECTORS, load_detector, make_detector
 from dga.features import FEATURE_NAMES
@@ -110,3 +111,39 @@ def test_feature_based_models_search_tree_count_and_depth(name, tuned):
 
     assert set(space) == tuned
     assert set(detector.hyperparameters) == tuned
+
+
+def test_lstm_score_does_not_depend_on_the_rest_of_the_batch():
+    # Packed sequences skip padding, so a short label scores the same next to long labels as on its own.
+    detector = fitted("lstm")
+    alone = detector.score(["bbc"])[0]
+
+    for batch in (["bbc", "thisisaverylongbutlegitimatelabel"], ["a" * 63, "x7f9", "bbc"]):
+        scores = detector.score(batch)
+        assert scores[batch.index("bbc")] == pytest.approx(alone, abs=1e-6)
+
+
+def test_lstm_stops_early_on_validation_loss_and_keeps_the_best_epoch():
+    # The validation classes are the training classes flipped, so learning the training split makes validation
+    # loss worse: training must stop PATIENCE epochs after the best one and keep that epoch's weights.
+    flipped = [1 - c for c in CLASSES]
+    detector = make_detector("lstm", seed=1, learning_rate=0.01).fit(LABELS, CLASSES, validation=(LABELS, flipped))
+    history = detector.training_history
+
+    assert history["epochs"] == history["best_epoch"] + 3 < 20
+    assert history["stopped_early"]
+    assert len(history["validation_losses"]) == history["epochs"]
+    assert history["best_validation_loss"] == min(history["validation_losses"])
+    assert log_loss(flipped, detector.score(LABELS)) == pytest.approx(history["best_validation_loss"], rel=1e-5)
+
+
+def test_lstm_trains_the_full_epoch_budget_when_validation_loss_keeps_improving():
+    detector = make_detector("lstm", seed=1).fit(LABELS, CLASSES, validation=(LABELS, CLASSES))
+
+    assert detector.training_history["epochs"] == 20
+    assert not detector.training_history["stopped_early"]
+
+
+def test_lstm_records_its_parameter_count():
+    # 38x32 embedding + LSTM 4x(64x32 + 64x64 + 2x64) + linear 64 + 1, worked out from Q17's sizes.
+    assert fitted("lstm").parameter_count == 1216 + 25088 + 65

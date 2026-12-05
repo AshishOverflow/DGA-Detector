@@ -55,12 +55,16 @@ def main() -> int:
         "seed": args.seed,
         "hyperparameters": detector.hyperparameters,
         "tuning": detector.tuning,
-        "training": {"seconds": detector.training_seconds, "includes_tuning": detector.tuning is not None},
+        "training": {
+            "seconds": detector.training_seconds,
+            "includes_tuning": detector.tuning is not None,
+            "history": detector.training_history,
+        },
         "operating_point": {"threshold": threshold, "target_fpr": TARGET_FPR, "chosen_on": "validation"},
         "metrics": metrics,
         "latency": single_domain_latency(detector, latency_labels),
         "throughput": batched_throughput(detector, random_test_labels),
-        "size": {"file_bytes": file_size_bytes(path)},
+        "size": {"file_bytes": file_size_bytes(path), "parameter_count": detector.parameter_count},
         "machine": machine(),
         "data": summary["data"],
         "dataset_build": summary["config"],
@@ -85,6 +89,7 @@ def print_result(r: dict) -> None:
     print(
         f"\nlatency {r['latency']['median_ms']:.3f} ms/domain (median), "
         f"throughput {r['throughput']['domains_per_second']:,.0f} domains/s, size {r['size']['file_bytes']:,} bytes"
+        + ("" if r["size"]["parameter_count"] is None else f", {r['size']['parameter_count']:,} parameters")
     )
 
 
