@@ -1,0 +1,516 @@
+{
+  "model": "rf",
+  "seed": 2,
+  "hyperparameters": {
+    "n_estimators": 183,
+    "max_depth": 14
+  },
+  "tuning": {
+    "method": "random search",
+    "trials": 20,
+    "objective": "validation log loss",
+    "chosen": {
+      "n_estimators": 183,
+      "max_depth": 14
+    },
+    "best_validation_log_loss": 0.23204614151237557,
+    "results": [
+      {
+        "hyperparameters": {
+          "n_estimators": 343,
+          "max_depth": 11
+        },
+        "validation_log_loss": 0.23687558029913036
+      },
+      {
+        "hyperparameters": {
+          "n_estimators": 88,
+          "max_depth": 12
+        },
+        "validation_log_loss": 0.23417162012875511
+      },
+      {
+        "hyperparameters": {
+          "n_estimators": 195,
+          "max_depth": 25
+        },
+        "validation_log_loss": 0.352853840051801
+      },
+      {
+        "hyperparameters": {
+          "n_estimators": 208,
+          "max_depth": 6
+        },
+        "validation_log_loss": 0.27710062756532355
+      },
+      {
+        "hyperparameters": {
+          "n_estimators": 167,
+          "max_depth": 20
+        },
+        "validation_log_loss": 0.26180022893404453
+      },
+      {
+        "hyperparameters": {
+          "n_estimators": 335,
+          "max_depth": 23
+        },
+        "validation_log_loss": 0.29724878664932747
+      },
+      {
+        "hyperparameters": {
+          "n_estimators": 398,
+          "max_depth": 9
+        },
+        "validation_log_loss": 0.246531569171654
+      },
+      {
+        "hyperparameters": {
+          "n_estimators": 358,
+          "max_depth": 5
+        },
+        "validation_log_loss": 0.29258407722844365
+      },
+      {
+        "hyperparameters": {
+          "n_estimators": 245,
+          "max_depth": 11
+        },
+        "validation_log_loss": 0.23685046899029727
+      },
+      {
+        "hyperparameters": {
+          "n_estimators": 120,
+          "max_depth": 21
+        },
+        "validation_log_loss": 0.2900446782260841
+      },
+      {
+        "hyperparameters": {
+          "n_estimators": 157,
+          "max_depth": 19
+        },
+        "validation_log_loss": 0.2528245520619101
+      },
+      {
+        "hyperparameters": {
+          "n_estimators": 141,
+          "max_depth": 8
+        },
+        "validation_log_loss": 0.2537495613694315
+      },
+      {
+        "hyperparameters": {
+          "n_estimators": 312,
+          "max_depth": 15
+        },
+        "validation_log_loss": 0.23278260479761037
+      },
+      {
+        "hyperparameters": {
+          "n_estimators": 288,
+          "max_depth": 22
+        },
+        "validation_log_loss": 0.28396805244196593
+      },
+      {
+        "hyperparameters": {
+          "n_estimators": 381,
+          "max_depth": 15
+        },
+        "validation_log_loss": 0.23287098708457027
+      },
+      {
+        "hyperparameters": {
+          "n_estimators": 127,
+          "max_depth": 21
+        },
+        "validation_log_loss": 0.28865818311927743
+      },
+      {
+        "hyperparameters": {
+          "n_estimators": 378,
+          "max_depth": 30
+        },
+        "validation_log_loss": 0.3912968541013689
+      },
+      {
+        "hyperparameters": {
+          "n_estimators": 354,
+          "max_depth": 22
+        },
+        "validation_log_loss": 0.2779619546456126
+      },
+      {
+        "hyperparameters": {
+          "n_estimators": 183,
+          "max_depth": 14
+        },
+        "validation_log_loss": 0.23204614151237557
+      },
+      {
+        "hyperparameters": {
+          "n_estimators": 63,
+          "max_depth": 9
+        },
+        "validation_log_loss": 0.24703573498873851
+      }
+    ]
+  },
+  "training": {
+    "seconds": 108.00015080000003,
+    "includes_tuning": true
+  },
+  "operating_point": {
+    "threshold": 0.9899880965169406,
+    "target_fpr": 0.001,
+    "chosen_on": "validation"
+  },
+  "metrics": {
+    "validation": {
+      "legit_domains": 13260,
+      "dga_domains": 11250,
+      "recall": 0.5046222222222222,
+      "fpr": 0.000980392156862745,
+      "prevalence_adjusted_precision": {
+        "0.01": 0.838687250970049,
+        "0.001": 0.3400341411767608
+      },
+      "roc_auc": 0.9638903971845149,
+      "pr_auc": 0.9645064650706803,
+      "f1": 0.6702479338842975,
+      "accuracy_misleading": 0.772093023255814,
+      "recall_per_family": {
+        "alureon": {
+          "recall": 0.43733333333333335,
+          "dga_domains": 375
+        },
+        "banjori": {
+          "recall": 0.528,
+          "dga_domains": 375
+        },
+        "bedep": {
+          "recall": 0.84,
+          "dga_domains": 375
+        },
+        "ccleaner": {
+          "recall": 0.8613333333333333,
+          "dga_domains": 375
+        },
+        "chinad": {
+          "recall": 0.9306666666666666,
+          "dga_domains": 375
+        },
+        "cryptolocker": {
+          "recall": 0.824,
+          "dga_domains": 375
+        },
+        "dircrypt": {
+          "recall": 0.68,
+          "dga_domains": 375
+        },
+        "fobber": {
+          "recall": 0.6453333333333333,
+          "dga_domains": 375
+        },
+        "gozi": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "kraken": {
+          "recall": 0.288,
+          "dga_domains": 375
+        },
+        "locky": {
+          "recall": 0.576,
+          "dga_domains": 375
+        },
+        "matsnu": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "nymaim": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "padcrypt": {
+          "recall": 0.8026666666666666,
+          "dga_domains": 375
+        },
+        "pizd": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "proslikefan": {
+          "recall": 0.07466666666666667,
+          "dga_domains": 375
+        },
+        "pushdo": {
+          "recall": 0.008,
+          "dga_domains": 375
+        },
+        "pykspa": {
+          "recall": 0.23466666666666666,
+          "dga_domains": 375
+        },
+        "qadars": {
+          "recall": 0.7733333333333333,
+          "dga_domains": 375
+        },
+        "qakbot": {
+          "recall": 0.752,
+          "dga_domains": 375
+        },
+        "ramdo": {
+          "recall": 0.8533333333333334,
+          "dga_domains": 375
+        },
+        "ramnit": {
+          "recall": 0.6586666666666666,
+          "dga_domains": 375
+        },
+        "ranbyus": {
+          "recall": 0.8933333333333333,
+          "dga_domains": 375
+        },
+        "shiotob": {
+          "recall": 0.5413333333333333,
+          "dga_domains": 375
+        },
+        "sisron": {
+          "recall": 0.864,
+          "dga_domains": 375
+        },
+        "suppobox": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "tempedreve": {
+          "recall": 0.20533333333333334,
+          "dga_domains": 375
+        },
+        "tinba": {
+          "recall": 0.8506666666666667,
+          "dga_domains": 375
+        },
+        "vawtrak": {
+          "recall": 0.072,
+          "dga_domains": 375
+        },
+        "zeus-newgoz": {
+          "recall": 0.944,
+          "dga_domains": 375
+        }
+      }
+    },
+    "random_test": {
+      "legit_domains": 20000,
+      "dga_domains": 11250,
+      "recall": 0.5027555555555555,
+      "fpr": 0.00125,
+      "prevalence_adjusted_precision": {
+        "0.01": 0.8024758138173821,
+        "0.001": 0.2870419416946056
+      },
+      "roc_auc": 0.9657313599999999,
+      "pr_auc": 0.9531205765207714,
+      "f1": 0.6681235603331168,
+      "accuracy_misleading": 0.820192,
+      "recall_per_family": {
+        "alureon": {
+          "recall": 0.432,
+          "dga_domains": 375
+        },
+        "banjori": {
+          "recall": 0.5146666666666667,
+          "dga_domains": 375
+        },
+        "bedep": {
+          "recall": 0.8533333333333334,
+          "dga_domains": 375
+        },
+        "ccleaner": {
+          "recall": 0.8933333333333333,
+          "dga_domains": 375
+        },
+        "chinad": {
+          "recall": 0.9013333333333333,
+          "dga_domains": 375
+        },
+        "cryptolocker": {
+          "recall": 0.8053333333333333,
+          "dga_domains": 375
+        },
+        "dircrypt": {
+          "recall": 0.6853333333333333,
+          "dga_domains": 375
+        },
+        "fobber": {
+          "recall": 0.6746666666666666,
+          "dga_domains": 375
+        },
+        "gozi": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "kraken": {
+          "recall": 0.312,
+          "dga_domains": 375
+        },
+        "locky": {
+          "recall": 0.5493333333333333,
+          "dga_domains": 375
+        },
+        "matsnu": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "nymaim": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "padcrypt": {
+          "recall": 0.8026666666666666,
+          "dga_domains": 375
+        },
+        "pizd": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "proslikefan": {
+          "recall": 0.08266666666666667,
+          "dga_domains": 375
+        },
+        "pushdo": {
+          "recall": 0.02666666666666667,
+          "dga_domains": 375
+        },
+        "pykspa": {
+          "recall": 0.264,
+          "dga_domains": 375
+        },
+        "qadars": {
+          "recall": 0.8,
+          "dga_domains": 375
+        },
+        "qakbot": {
+          "recall": 0.736,
+          "dga_domains": 375
+        },
+        "ramdo": {
+          "recall": 0.824,
+          "dga_domains": 375
+        },
+        "ramnit": {
+          "recall": 0.664,
+          "dga_domains": 375
+        },
+        "ranbyus": {
+          "recall": 0.8853333333333333,
+          "dga_domains": 375
+        },
+        "shiotob": {
+          "recall": 0.5093333333333333,
+          "dga_domains": 375
+        },
+        "sisron": {
+          "recall": 0.864,
+          "dga_domains": 375
+        },
+        "suppobox": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "tempedreve": {
+          "recall": 0.152,
+          "dga_domains": 375
+        },
+        "tinba": {
+          "recall": 0.8106666666666666,
+          "dga_domains": 375
+        },
+        "vawtrak": {
+          "recall": 0.07466666666666667,
+          "dga_domains": 375
+        },
+        "zeus-newgoz": {
+          "recall": 0.9653333333333334,
+          "dga_domains": 375
+        }
+      }
+    },
+    "family_held_out_test": {
+      "legit_domains": 20000,
+      "dga_domains": 12500,
+      "recall": 0.23792,
+      "fpr": 0.00125,
+      "prevalence_adjusted_precision": {
+        "0.01": 0.6578372549561755,
+        "0.001": 0.16003551561543583
+      },
+      "roc_auc": 0.864804412,
+      "pr_auc": 0.8357690654640053,
+      "f1": 0.3837666946254597,
+      "accuracy_misleading": 0.706123076923077,
+      "recall_per_family": {
+        "dyre": {
+          "recall": 0.0,
+          "dga_domains": 2500
+        },
+        "murofet": {
+          "recall": 0.5232,
+          "dga_domains": 2500
+        },
+        "necurs": {
+          "recall": 0.6616,
+          "dga_domains": 2500
+        },
+        "rovnix": {
+          "recall": 0.0,
+          "dga_domains": 2500
+        },
+        "simda": {
+          "recall": 0.0048,
+          "dga_domains": 2500
+        }
+      }
+    }
+  },
+  "latency": {
+    "domains_timed": 1000,
+    "median_ms": 10.324450000098295,
+    "p95_ms": 12.82679999985703
+  },
+  "throughput": {
+    "domains_per_batch": 31250,
+    "domains_per_second": 27488.230199550944
+  },
+  "size": {
+    "file_bytes": 59354957
+  },
+  "machine": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+    "cpu_count": 22,
+    "python": "3.12.10"
+  },
+  "data": {
+    "tranco_list_id": "JZYLY",
+    "umudga_doi": "10.17632/y8ph45msv8.1",
+    "umudga_version": 1
+  },
+  "dataset_build": {
+    "held_out_families": [
+      "dyre",
+      "murofet",
+      "necurs",
+      "rovnix",
+      "simda"
+    ],
+    "family_cap": 2500,
+    "legit_test_size": 20000,
+    "validation_fraction": 0.15,
+    "random_test_fraction": 0.15,
+    "seed": 20261202
+  }
+}
