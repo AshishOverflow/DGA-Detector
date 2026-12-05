@@ -1,0 +1,564 @@
+{
+  "model": "cnn",
+  "seed": 2,
+  "hyperparameters": {
+    "learning_rate": 0.0017202843352454263,
+    "dropout": 0.34625906591498673,
+    "filters": 128
+  },
+  "tuning": {
+    "method": "random search",
+    "trials": 20,
+    "objective": "validation log loss",
+    "chosen": {
+      "learning_rate": 0.0017202843352454263,
+      "dropout": 0.34625906591498673,
+      "filters": 128
+    },
+    "best_validation_log_loss": 0.16701409064816375,
+    "results": [
+      {
+        "hyperparameters": {
+          "learning_rate": 0.0007508009500107578,
+          "dropout": 0.14924557170706165,
+          "filters": 64
+        },
+        "validation_log_loss": 0.17936410328095445
+      },
+      {
+        "hyperparameters": {
+          "learning_rate": 0.0004140931909633477,
+          "dropout": 0.300050262982827,
+          "filters": 128
+        },
+        "validation_log_loss": 0.17178292816721286
+      },
+      {
+        "hyperparameters": {
+          "learning_rate": 0.0038603847884740063,
+          "dropout": 0.09395053668330172,
+          "filters": 128
+        },
+        "validation_log_loss": 0.1791576136660761
+      },
+      {
+        "hyperparameters": {
+          "learning_rate": 0.0007868034593258921,
+          "dropout": 0.3287165074377963,
+          "filters": 32
+        },
+        "validation_log_loss": 0.18880728290793
+      },
+      {
+        "hyperparameters": {
+          "learning_rate": 0.002154684471479053,
+          "dropout": 0.07503113165266806,
+          "filters": 96
+        },
+        "validation_log_loss": 0.18313899049519047
+      },
+      {
+        "hyperparameters": {
+          "learning_rate": 0.003136027663271357,
+          "dropout": 0.2113923366350639,
+          "filters": 64
+        },
+        "validation_log_loss": 0.19120263447110628
+      },
+      {
+        "hyperparameters": {
+          "learning_rate": 0.0027630218428923423,
+          "dropout": 0.4837179762468383,
+          "filters": 128
+        },
+        "validation_log_loss": 0.17042326229760885
+      },
+      {
+        "hyperparameters": {
+          "learning_rate": 0.0011844545187747375,
+          "dropout": 0.09362628486004904,
+          "filters": 96
+        },
+        "validation_log_loss": 0.17270897174544692
+      },
+      {
+        "hyperparameters": {
+          "learning_rate": 0.0010092003652415929,
+          "dropout": 0.25553298678478853,
+          "filters": 96
+        },
+        "validation_log_loss": 0.1707197410351925
+      },
+      {
+        "hyperparameters": {
+          "learning_rate": 0.004552092707905861,
+          "dropout": 0.15907330030768718,
+          "filters": 128
+        },
+        "validation_log_loss": 0.18140039572298366
+      },
+      {
+        "hyperparameters": {
+          "learning_rate": 0.007666400834941675,
+          "dropout": 0.23545494270787876,
+          "filters": 96
+        },
+        "validation_log_loss": 0.19193266588643057
+      },
+      {
+        "hyperparameters": {
+          "learning_rate": 0.0004369029590494684,
+          "dropout": 0.05227177921647075,
+          "filters": 96
+        },
+        "validation_log_loss": 0.1714739652521246
+      },
+      {
+        "hyperparameters": {
+          "learning_rate": 0.0006089782966062664,
+          "dropout": 0.44222483684414676,
+          "filters": 96
+        },
+        "validation_log_loss": 0.17492024268103631
+      },
+      {
+        "hyperparameters": {
+          "learning_rate": 0.005893933095344509,
+          "dropout": 0.3222181346027588,
+          "filters": 96
+        },
+        "validation_log_loss": 0.1865617524597369
+      },
+      {
+        "hyperparameters": {
+          "learning_rate": 0.0012480616288740756,
+          "dropout": 0.25828909706249836,
+          "filters": 128
+        },
+        "validation_log_loss": 0.17275071540807105
+      },
+      {
+        "hyperparameters": {
+          "learning_rate": 0.006166268193594855,
+          "dropout": 0.2190930830795625,
+          "filters": 96
+        },
+        "validation_log_loss": 0.18767174056508762
+      },
+      {
+        "hyperparameters": {
+          "learning_rate": 0.0068532212662429015,
+          "dropout": 0.3068584692012936,
+          "filters": 32
+        },
+        "validation_log_loss": 0.19040856130471187
+      },
+      {
+        "hyperparameters": {
+          "learning_rate": 0.0017202843352454263,
+          "dropout": 0.34625906591498673,
+          "filters": 128
+        },
+        "validation_log_loss": 0.16701409064816375
+      },
+      {
+        "hyperparameters": {
+          "learning_rate": 0.0009849536453680001,
+          "dropout": 0.26141425196188195,
+          "filters": 32
+        },
+        "validation_log_loss": 0.19078329932554952
+      },
+      {
+        "hyperparameters": {
+          "learning_rate": 0.00042705187185414776,
+          "dropout": 0.019302064960484422,
+          "filters": 32
+        },
+        "validation_log_loss": 0.1933737816766686
+      }
+    ]
+  },
+  "training": {
+    "seconds": 5225.6545912,
+    "includes_tuning": true,
+    "history": {
+      "epochs": 15,
+      "max_epochs": 20,
+      "patience": 3,
+      "stopped_early": true,
+      "best_epoch": 12,
+      "best_validation_loss": 0.16701409220695496,
+      "validation_losses": [
+        0.2369496375322342,
+        0.21357011795043945,
+        0.2105838507413864,
+        0.19994542002677917,
+        0.187679260969162,
+        0.18299441039562225,
+        0.18691061437129974,
+        0.17747977375984192,
+        0.17786066234111786,
+        0.17586389183998108,
+        0.17492511868476868,
+        0.16701409220695496,
+        0.17441095411777496,
+        0.1745448112487793,
+        0.17185524106025696
+      ]
+    }
+  },
+  "operating_point": {
+    "threshold": 0.9970262768948976,
+    "target_fpr": 0.001,
+    "chosen_on": "validation"
+  },
+  "metrics": {
+    "validation": {
+      "legit_domains": 13260,
+      "dga_domains": 11250,
+      "recall": 0.47244444444444444,
+      "fpr": 0.000980392156862745,
+      "prevalence_adjusted_precision": {
+        "0.01": 0.8295728418298254,
+        "0.001": 0.3254071866531013
+      },
+      "roc_auc": 0.9827104239986594,
+      "pr_auc": 0.9813079938187622,
+      "f1": 0.641211243817107,
+      "accuracy_misleading": 0.7573235414116687,
+      "recall_per_family": {
+        "alureon": {
+          "recall": 0.36,
+          "dga_domains": 375
+        },
+        "banjori": {
+          "recall": 0.9546666666666667,
+          "dga_domains": 375
+        },
+        "bedep": {
+          "recall": 0.744,
+          "dga_domains": 375
+        },
+        "ccleaner": {
+          "recall": 0.5066666666666667,
+          "dga_domains": 375
+        },
+        "chinad": {
+          "recall": 0.6853333333333333,
+          "dga_domains": 375
+        },
+        "cryptolocker": {
+          "recall": 0.7066666666666667,
+          "dga_domains": 375
+        },
+        "dircrypt": {
+          "recall": 0.6453333333333333,
+          "dga_domains": 375
+        },
+        "fobber": {
+          "recall": 0.608,
+          "dga_domains": 375
+        },
+        "gozi": {
+          "recall": 0.042666666666666665,
+          "dga_domains": 375
+        },
+        "kraken": {
+          "recall": 0.25866666666666666,
+          "dga_domains": 375
+        },
+        "locky": {
+          "recall": 0.49066666666666664,
+          "dga_domains": 375
+        },
+        "matsnu": {
+          "recall": 0.029333333333333333,
+          "dga_domains": 375
+        },
+        "nymaim": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "padcrypt": {
+          "recall": 0.64,
+          "dga_domains": 375
+        },
+        "pizd": {
+          "recall": 0.008,
+          "dga_domains": 375
+        },
+        "proslikefan": {
+          "recall": 0.16266666666666665,
+          "dga_domains": 375
+        },
+        "pushdo": {
+          "recall": 0.264,
+          "dga_domains": 375
+        },
+        "pykspa": {
+          "recall": 0.25066666666666665,
+          "dga_domains": 375
+        },
+        "qadars": {
+          "recall": 0.5573333333333333,
+          "dga_domains": 375
+        },
+        "qakbot": {
+          "recall": 0.7093333333333334,
+          "dga_domains": 375
+        },
+        "ramdo": {
+          "recall": 0.8053333333333333,
+          "dga_domains": 375
+        },
+        "ramnit": {
+          "recall": 0.6,
+          "dga_domains": 375
+        },
+        "ranbyus": {
+          "recall": 0.792,
+          "dga_domains": 375
+        },
+        "shiotob": {
+          "recall": 0.464,
+          "dga_domains": 375
+        },
+        "sisron": {
+          "recall": 0.8533333333333334,
+          "dga_domains": 375
+        },
+        "suppobox": {
+          "recall": 0.005333333333333333,
+          "dga_domains": 375
+        },
+        "tempedreve": {
+          "recall": 0.27466666666666667,
+          "dga_domains": 375
+        },
+        "tinba": {
+          "recall": 0.624,
+          "dga_domains": 375
+        },
+        "vawtrak": {
+          "recall": 0.192,
+          "dga_domains": 375
+        },
+        "zeus-newgoz": {
+          "recall": 0.9386666666666666,
+          "dga_domains": 375
+        }
+      }
+    },
+    "random_test": {
+      "legit_domains": 20000,
+      "dga_domains": 11250,
+      "recall": 0.47484444444444446,
+      "fpr": 0.0011,
+      "prevalence_adjusted_precision": {
+        "0.01": 0.8134457620343757,
+        "0.001": 0.3017290679695277
+      },
+      "roc_auc": 0.9825661000000002,
+      "pr_auc": 0.9724051873029519,
+      "f1": 0.6430721078608402,
+      "accuracy_misleading": 0.81024,
+      "recall_per_family": {
+        "alureon": {
+          "recall": 0.376,
+          "dga_domains": 375
+        },
+        "banjori": {
+          "recall": 0.952,
+          "dga_domains": 375
+        },
+        "bedep": {
+          "recall": 0.6933333333333334,
+          "dga_domains": 375
+        },
+        "ccleaner": {
+          "recall": 0.5386666666666666,
+          "dga_domains": 375
+        },
+        "chinad": {
+          "recall": 0.6826666666666666,
+          "dga_domains": 375
+        },
+        "cryptolocker": {
+          "recall": 0.712,
+          "dga_domains": 375
+        },
+        "dircrypt": {
+          "recall": 0.648,
+          "dga_domains": 375
+        },
+        "fobber": {
+          "recall": 0.6293333333333333,
+          "dga_domains": 375
+        },
+        "gozi": {
+          "recall": 0.021333333333333333,
+          "dga_domains": 375
+        },
+        "kraken": {
+          "recall": 0.32,
+          "dga_domains": 375
+        },
+        "locky": {
+          "recall": 0.5093333333333333,
+          "dga_domains": 375
+        },
+        "matsnu": {
+          "recall": 0.018666666666666668,
+          "dga_domains": 375
+        },
+        "nymaim": {
+          "recall": 0.0026666666666666666,
+          "dga_domains": 375
+        },
+        "padcrypt": {
+          "recall": 0.688,
+          "dga_domains": 375
+        },
+        "pizd": {
+          "recall": 0.010666666666666666,
+          "dga_domains": 375
+        },
+        "proslikefan": {
+          "recall": 0.12533333333333332,
+          "dga_domains": 375
+        },
+        "pushdo": {
+          "recall": 0.23466666666666666,
+          "dga_domains": 375
+        },
+        "pykspa": {
+          "recall": 0.31733333333333336,
+          "dga_domains": 375
+        },
+        "qadars": {
+          "recall": 0.5573333333333333,
+          "dga_domains": 375
+        },
+        "qakbot": {
+          "recall": 0.7466666666666667,
+          "dga_domains": 375
+        },
+        "ramdo": {
+          "recall": 0.7733333333333333,
+          "dga_domains": 375
+        },
+        "ramnit": {
+          "recall": 0.6266666666666667,
+          "dga_domains": 375
+        },
+        "ranbyus": {
+          "recall": 0.8,
+          "dga_domains": 375
+        },
+        "shiotob": {
+          "recall": 0.45066666666666666,
+          "dga_domains": 375
+        },
+        "sisron": {
+          "recall": 0.8346666666666667,
+          "dga_domains": 375
+        },
+        "suppobox": {
+          "recall": 0.0,
+          "dga_domains": 375
+        },
+        "tempedreve": {
+          "recall": 0.22933333333333333,
+          "dga_domains": 375
+        },
+        "tinba": {
+          "recall": 0.5813333333333334,
+          "dga_domains": 375
+        },
+        "vawtrak": {
+          "recall": 0.20266666666666666,
+          "dga_domains": 375
+        },
+        "zeus-newgoz": {
+          "recall": 0.9626666666666667,
+          "dga_domains": 375
+        }
+      }
+    },
+    "family_held_out_test": {
+      "legit_domains": 20000,
+      "dga_domains": 12500,
+      "recall": 0.5236,
+      "fpr": 0.0011,
+      "prevalence_adjusted_precision": {
+        "0.01": 0.8278260869565217,
+        "0.001": 0.3227118644067796
+      },
+      "roc_auc": 0.958570062,
+      "pr_auc": 0.9507101062160584,
+      "f1": 0.6865264593276341,
+      "accuracy_misleading": 0.8160923076923077,
+      "recall_per_family": {
+        "dyre": {
+          "recall": 0.9936,
+          "dga_domains": 2500
+        },
+        "murofet": {
+          "recall": 0.95,
+          "dga_domains": 2500
+        },
+        "necurs": {
+          "recall": 0.6388,
+          "dga_domains": 2500
+        },
+        "rovnix": {
+          "recall": 0.018,
+          "dga_domains": 2500
+        },
+        "simda": {
+          "recall": 0.0176,
+          "dga_domains": 2500
+        }
+      }
+    }
+  },
+  "latency": {
+    "domains_timed": 1000,
+    "median_ms": 0.9350000000267755,
+    "p95_ms": 1.4011999955982901
+  },
+  "throughput": {
+    "domains_per_batch": 31250,
+    "domains_per_second": 11803.780896421977
+  },
+  "size": {
+    "file_bytes": 245823,
+    "parameter_count": 59585
+  },
+  "machine": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+    "cpu_count": 22,
+    "python": "3.12.10"
+  },
+  "data": {
+    "tranco_list_id": "JZYLY",
+    "umudga_doi": "10.17632/y8ph45msv8.1",
+    "umudga_version": 1
+  },
+  "dataset_build": {
+    "held_out_families": [
+      "dyre",
+      "murofet",
+      "necurs",
+      "rovnix",
+      "simda"
+    ],
+    "family_cap": 2500,
+    "legit_test_size": 20000,
+    "validation_fraction": 0.15,
+    "random_test_fraction": 0.15,
+    "seed": 20261202
+  }
+}

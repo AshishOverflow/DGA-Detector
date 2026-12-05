@@ -1,5 +1,7 @@
 """Every detector through the one detector interface: fit, score, save, load (spec Seam 2)."""
 
+import os
+
 import numpy as np
 import pytest
 from sklearn.metrics import log_loss
@@ -154,6 +156,15 @@ def test_lstm_records_its_parameter_count():
 def test_cnn_records_its_parameter_count():
     # 38x32 embedding + convolutions 64x32x(2+3+4+5) weights + 4x64 biases + linear 4x64 + 1, from Q17's sizes.
     assert fitted("cnn").parameter_count == 1216 + 28672 + 256 + 257
+
+
+def test_cnn_tuning_keeps_every_core_busy():
+    # Trials at training_threads each, enough of them to cover every core: the last may share a core.
+    cnn = DETECTORS["cnn"]
+    cores = os.cpu_count() or 1
+
+    assert cnn.tuning_jobs * cnn.training_threads >= cores
+    assert (cnn.tuning_jobs - 1) * cnn.training_threads < cores
 
 
 def test_cnn_searches_learning_rate_dropout_and_filter_count():

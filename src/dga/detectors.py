@@ -6,6 +6,7 @@
     detector.save(path); load_detector(path)
 """
 
+import math
 import os
 from collections.abc import Sequence
 from pathlib import Path
@@ -169,7 +170,7 @@ class CharacterModel(Detector):
     on a machine, whether or not tuning trials run in parallel (summing in a different thread order changes the
     last digits of the weights).
 
-    Tuning trials run side by side, as many as fit on the cores at `training_threads` each.
+    Tuning trials run side by side at `training_threads` each, enough of them to keep every core busy.
     """
 
     training_threads = 1
@@ -229,9 +230,10 @@ class CNNModel(CharacterModel):
 
     name = "cnn"
     # Unlike the LSTM, convolutions split across threads: an epoch takes ~3x less time on 4 threads than on 1,
-    # and more time beyond 4. Trials then run 4 threads each, as many as fit on the cores.
+    # and more time beyond 4. Trials then run 4 threads each, enough of them to keep every core busy (see
+    # docs/design-decisions.md, ticket 07).
     training_threads = 4
-    tuning_jobs = max(1, (os.cpu_count() or 1) // training_threads)
+    tuning_jobs = math.ceil((os.cpu_count() or 1) / training_threads)
     search_space = {
         "learning_rate": log_uniform(3e-4, 1e-2),
         "dropout": uniform(0.0, 0.5),
