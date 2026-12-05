@@ -65,6 +65,40 @@ class LSTMNetwork(nn.Module):
         return self.output(self.dropout(hidden[-1])).squeeze(1)
 
 
+class CNNNetwork(nn.Module):
+    """32-dim character embedding -> parallel 1-D convolutions, kernel widths 2, 3, 4 and 5 -> global max pooling
+    over each filter's windows -> dropout on the pooled features -> one linear output, a logit (Q17).
+
+    Each filter responds to a character n-gram (n = its kernel width); max pooling keeps its strongest match
+    anywhere in the label. Only windows that start inside the label are pooled: a window running past the end
+    reads padding (a zero embedding), which marks the label's end, but windows lying wholly in padding are left
+    out, so the score depends on the label alone and not on how much padding follows it.
+    """
+
+    KERNEL_WIDTHS = (2, 3, 4, 5)
+
+    def __init__(self, filters: int, dropout: float, embedding_size: int = 32):
+        super().__init__()
+        self.embedding = nn.Embedding(len(VOCABULARY) + 1, embedding_size, padding_idx=PADDING)
+        self.convolutions = nn.ModuleList(nn.Conv1d(embedding_size, filters, width) for width in self.KERNEL_WIDTHS)
+        self.dropout = nn.Dropout(dropout)
+        self.output = nn.Linear(filters * len(self.KERNEL_WIDTHS), 1)
+
+    def forward(self, indices: torch.Tensor, lengths: torch.Tensor) -> torch.Tensor:
+        embedded = self.embedding(indices).transpose(1, 2)  # (labels, embedding_size, positions)
+        positions = indices.shape[1]
+        # An empty label is read as one padding character, as in the LSTM.
+        starts_inside = torch.arange(positions) < lengths.clamp(min=1).unsqueeze(1)  # (labels, positions)
+        pooled = []
+        for convolution in self.convolutions:
+            # Zero-padding the right by kernel width - 1 gives one window per position, so a window starts at every
+            # character, even in a 63-character label or a label shorter than the kernel.
+            windows = convolution(nn.functional.pad(embedded, (0, convolution.kernel_size[0] - 1)))
+            windows = windows.masked_fill(~starts_inside.unsqueeze(1), float("-inf"))
+            pooled.append(windows.max(dim=2).values)
+        return self.output(self.dropout(torch.cat(pooled, dim=1))).squeeze(1)
+
+
 def parameter_count(network: nn.Module) -> int:
     """Number of trainable weights in the network, reported next to its file size (story 59)."""
     return sum(p.numel() for p in network.parameters())

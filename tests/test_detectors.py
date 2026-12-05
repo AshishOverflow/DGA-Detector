@@ -113,9 +113,11 @@ def test_feature_based_models_search_tree_count_and_depth(name, tuned):
     assert set(detector.hyperparameters) == tuned
 
 
-def test_lstm_score_does_not_depend_on_the_rest_of_the_batch():
-    # Packed sequences skip padding, so a short label scores the same next to long labels as on its own.
-    detector = fitted("lstm")
+@pytest.mark.parametrize("name", ["lstm", "cnn"])
+def test_character_level_score_does_not_depend_on_the_rest_of_the_batch(name):
+    # Padding is skipped (LSTM: packed sequences; CNN: windows starting in padding are left out of the max pool),
+    # so a short label scores the same next to long labels as on its own.
+    detector = fitted(name)
     alone = detector.score(["bbc"])[0]
 
     for batch in (["bbc", "thisisaverylongbutlegitimatelabel"], ["a" * 63, "x7f9", "bbc"]):
@@ -147,3 +149,17 @@ def test_lstm_trains_the_full_epoch_budget_when_validation_loss_keeps_improving(
 def test_lstm_records_its_parameter_count():
     # 38x32 embedding + LSTM 4x(64x32 + 64x64 + 2x64) + linear 64 + 1, worked out from Q17's sizes.
     assert fitted("lstm").parameter_count == 1216 + 25088 + 65
+
+
+def test_cnn_records_its_parameter_count():
+    # 38x32 embedding + convolutions 64x32x(2+3+4+5) weights + 4x64 biases + linear 4x64 + 1, from Q17's sizes.
+    assert fitted("cnn").parameter_count == 1216 + 28672 + 256 + 257
+
+
+def test_cnn_searches_learning_rate_dropout_and_filter_count():
+    space = DETECTORS["cnn"].search_space
+    detector = make_detector("cnn", seed=1, **{h: sample(np.random.default_rng(0)) for h, sample in space.items()})
+
+    assert set(space) == {"learning_rate", "dropout", "filters"}
+    assert set(detector.hyperparameters) == set(space)
+    assert detector.hyperparameters["filters"] in {32, 64, 96, 128}

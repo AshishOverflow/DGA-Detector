@@ -6,6 +6,7 @@
     detector.save(path); load_detector(path)
 """
 
+import os
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -16,7 +17,7 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from xgboost import XGBClassifier
 
-from dga.characters import LSTMNetwork, encode, encode_split, parameter_count, predict_logits, train_network
+from dga.characters import CNNNetwork, LSTMNetwork, encode, encode_split, parameter_count, predict_logits, train_network
 from dga.features import FeatureStep
 from dga.tuning import Sampler, choice, int_range, log_uniform, uniform
 
@@ -25,7 +26,7 @@ class Detector:
     """Shared by all detectors. Subclasses set `name` and implement `fit` and `score`.
 
     A tunable detector also sets `search_space`: hyperparameter name -> sampler, searched by `dga.tuning.tune`,
-    and `tuning_jobs`, how many trials run at once (-1: one per core; only for detectors that train on one core).
+    and `tuning_jobs`, how many trials run at once (-1: one per core, for detectors that train on one thread).
     `tuning` is the tuning record of a tuned detector (None if it was not tuned); the train command sets
     `training_seconds`, the wall-clock time of tuning plus training. Character-level models also record
     `training_history` (epochs run, validation loss per epoch) and `parameter_count`.
@@ -163,14 +164,15 @@ class CharacterModel(Detector):
     """Character-level model: a neural network over the encoded characters of the domain label (dga.characters).
 
     Trained by the shared loop: early stopping on the validation set's loss when `fit` is given one, keeping the
-    best epoch's weights. Subclasses build the network in `_network`. Training is seeded and runs on one thread,
-    so a seed gives the same model every time, on any machine and whether or not tuning trials run in parallel
-    (summing in a different thread order changes the last digits of the weights).
+    best epoch's weights. Subclasses build the network in `_network`. Training is seeded and runs on a fixed number
+    of threads, `training_threads`, never on as many as the machine has: so a seed gives the same model every time
+    on a machine, whether or not tuning trials run in parallel (summing in a different thread order changes the
+    last digits of the weights).
 
-    A small network on CPU trains no faster with more threads (each character is a step of its own), so tuning
-    trials run side by side instead, one per core.
+    Tuning trials run side by side, as many as fit on the cores at `training_threads` each.
     """
 
+    training_threads = 1
     tuning_jobs = -1
 
     def __init__(self, seed: int, learning_rate: float, **hyperparameters):
@@ -182,7 +184,7 @@ class CharacterModel(Detector):
 
     def fit(self, domain_labels, classes, validation=None):
         threads = torch.get_num_threads()
-        torch.set_num_threads(1)
+        torch.set_num_threads(self.training_threads)
         try:
             with torch.random.fork_rng():  # seed weights and dropout without touching the caller's random state
                 torch.manual_seed(self.seed)
@@ -221,8 +223,30 @@ class LSTMModel(CharacterModel):
         return LSTMNetwork(hidden_size=self.hyperparameters["hidden_size"], dropout=self.hyperparameters["dropout"])
 
 
+class CNNModel(CharacterModel):
+    """1D-CNN: finds character n-gram patterns anywhere in the domain label (story 45). Tuned: learning rate,
+    dropout, filter count (per kernel width)."""
+
+    name = "cnn"
+    # Unlike the LSTM, convolutions split across threads: an epoch takes ~3x less time on 4 threads than on 1,
+    # and more time beyond 4. Trials then run 4 threads each, as many as fit on the cores.
+    training_threads = 4
+    tuning_jobs = max(1, (os.cpu_count() or 1) // training_threads)
+    search_space = {
+        "learning_rate": log_uniform(3e-4, 1e-2),
+        "dropout": uniform(0.0, 0.5),
+        "filters": choice([32, 64, 96, 128]),
+    }
+
+    def __init__(self, seed: int, learning_rate: float = 1e-3, dropout: float = 0.2, filters: int = 64):
+        super().__init__(seed, learning_rate=learning_rate, dropout=dropout, filters=filters)
+
+    def _network(self):
+        return CNNNetwork(filters=self.hyperparameters["filters"], dropout=self.hyperparameters["dropout"])
+
+
 DETECTORS: dict[str, type[Detector]] = {
-    d.name: d for d in (LengthBaseline, EntropyBaseline, RandomForestModel, XGBoostModel, LSTMModel)
+    d.name: d for d in (LengthBaseline, EntropyBaseline, RandomForestModel, XGBoostModel, LSTMModel, CNNModel)
 }
 
 

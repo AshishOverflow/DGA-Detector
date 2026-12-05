@@ -58,7 +58,7 @@ def tune(
     Its `tuning` attribute holds the tuning record.
 
     `jobs` trials run at once, each in its own process (-1: one per core). Every trial is seeded on its own, so
-    the outcome is the same for any `jobs`. Only worth it for detectors that train on one core.
+    the outcome is the same for any `jobs`. Only worth it for detectors that train on few threads.
     """
     rng = np.random.default_rng(seed)
     trial_hyperparameters = [{name: sample(rng) for name, sample in search_space.items()} for _ in range(trials)]
