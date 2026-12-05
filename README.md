@@ -26,11 +26,11 @@ scripts/     pipeline, run in order:
   01_download.py       fetch Tranco + UMUDGA
   02_build_dataset.py  labels, dedupe, conflicts, splits -> data/processed/
   03_train.py          train one model with one seed
-  04_evaluate.py       metrics -> results/*.json
-  05_report.py         comparison table + plots
+  04_evaluate.py       metrics -> results/*.json, scores -> data/scores/
+  05_report.py         comparison table + plots -> results/report/
 app/         Streamlit demo
-tests/       pytest: environment, extraction, features, split leakage
-results/     one JSON per run (tracked)
-data/        raw + processed data (not tracked)
+tests/       pytest: environment, extraction, dataset, features, detectors, evaluation, reporting
+results/     one JSON per run, plus report/ (tracked)
+data/        raw + processed data, per-run scores for curves (not tracked)
 models/      trained models (not tracked)
 ```

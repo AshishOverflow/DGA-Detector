@@ -5,6 +5,8 @@ Usage: python scripts/04_evaluate.py <model> <seed>     e.g. python scripts/04_e
 1. Score the validation set and choose the operating point for FPR = 0.1% there (Q5d).
 2. Freeze it, and measure every metric at it on the random and family-held-out test sets (Q5b, Q5c).
 3. Time the model on CPU through the detector interface and record its saved file size (Q13).
+4. Store every score with its true class in data/scores/<model>_<seed>.npz (not tracked in git, ~0.1-0.6 MB),
+   so scripts/05_report.py can draw ROC and PR curves; the result file keeps only summary metrics.
 """
 
 import argparse
@@ -17,12 +19,14 @@ import numpy as np
 from dga.dataset import load_split
 from dga.detectors import DETECTORS, load_detector
 from dga.evaluation import TARGET_FPR, choose_operating_point, evaluate
+from dga.reporting import save_scores, scores_path
 from dga.timing import batched_throughput, file_size_bytes, machine, single_domain_latency
 
 ROOT = Path(__file__).resolve().parent.parent
 PROCESSED = ROOT / "data" / "processed"
 MODELS = ROOT / "models"
 RESULTS = ROOT / "results"
+SCORES = ROOT / "data" / "scores"
 SETS = ("validation", "random_test", "family_held_out_test")
 LATENCY_DOMAINS = 1000
 
@@ -69,11 +73,13 @@ def main() -> int:
         "data": summary["data"],
         "dataset_build": summary["config"],
     }
+    scores_file = scores_path(SCORES, args.model, args.seed)
+    save_scores(scores_file, scores, {name: split["is_dga"] for name, split in splits.items()})
     RESULTS.mkdir(exist_ok=True)
     out = RESULTS / f"{args.model}_{args.seed}.json"
     out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n")
     print_result(result)
-    print(f"\nWrote {out.relative_to(ROOT)}")
+    print(f"\nWrote {out.relative_to(ROOT)} and {scores_file.relative_to(ROOT)}")
     return 0
 
 
