@@ -87,6 +87,8 @@ st.dataframe(
         for v in result.verdicts
     ),
     hide_index=True,
+    # Tall enough for every row (35 px each, plus the header), so no detector is hidden behind an inner scroll.
+    height=(len(result.verdicts) + 1) * 35 + 3,
     column_config={
         "Score": st.column_config.NumberColumn(format="%.4f"),
         "Operating point": st.column_config.NumberColumn(format="%.4f"),
