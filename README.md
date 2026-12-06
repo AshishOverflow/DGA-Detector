@@ -98,6 +98,29 @@ change the ranking. The baselines' negative gaps are an artefact of the same fam
 34 characters long, so the length-only baseline catches all of dyre on length alone. Its 0.313 held-out recall comes
 from dyre plus part of murofet and rovnix, not from skill at detecting DGA domains (its random-test recall is 0.010).
 
+**Known limitation: short random-looking labels are not flagged.** `https://x7f9kq2.co.uk/path` reduces to the domain
+label `x7f9kq2`, which looks random to a person, but no detector flags it. Scores against each detector's operating
+point:
+
+| Detector | Score (seed 1 / seed 2) | Operating point |
+|---|---|---|
+| Length-only / Entropy-only | 0.220 / 0.404 | 0.992 / 0.931 |
+| Random Forest | 0.012 / 0.008 | 0.987 / 0.990 |
+| XGBoost | 0.001 / 0.007 | 0.993 / 0.991 |
+| LSTM | 0.008 / 0.190 | 0.997 / 0.996 |
+| 1D-CNN | 0.981 / 0.602 | 0.998 / 0.997 |
+
+The training data explains why. In the training split, 2,378 legitimate labels are 8 characters or shorter and mix
+letters with digits (`api288o`, `a188tra`, `go360iq`, `08tg88`, `tv4play`), and no DGA label does. Only about 5% of
+DGA labels are that short at all. So to every model, a short alphanumeric label looks like a brand or a handle. The
+engineered features don't help either: 7 characters is at the low end of DGA lengths, and 2.81 bits is the most
+entropy any 7-character label can have, which many legitimate labels also reach. A threshold strict enough to flag
+only 0.1% of legitimate domains needs more evidence than 7 characters can carry. The 1D-CNN comes closest (0.981),
+but it still falls short. The same characters at greater length do get caught. `x7f9kq2x7f9kq2` is flagged by LSTM
+and 1D-CNN seed 1, and `q8z3x7f9kq2wplm` by every trained model except LSTM seed 2. A DGA family that generates short
+alphanumeric labels would get past all six detectors at this operating point. A looser operating point or training
+families with short labels might close the gap, but neither was tested here.
+
 **Where accuracy would have been misleading.** Both test sets are mostly legitimate domains, so flagging nothing scores
 0.640 accuracy on the random test set (20,000 / 31,250) and 0.615 on the family-held-out test set (20,000 / 32,500).
 The length-only baseline scores 0.643 on the random test set, slightly above that, while catching 1% of DGA domains.

@@ -1,7 +1,7 @@
 """What the demo shows for one input, built only from the shared code (spec stories 64-68, Q14).
 
     saved = load_saved_detectors(Path("models"), Path("results"))
-    result = classify("https://x7f9kq2.malware-cdn.co.uk/path", saved)   # Classification, or a reason (str)
+    result = classify("https://cdn.18qj4q71dic8kz1kb0d791xx10of.co.uk/path", saved)   # Classification, or a reason (str)
 
 The demo (app/demo.py) only lays this out. Extraction, features, scoring and the flag rule all come from
 the same modules the pipeline uses, so the demo can't drift from what was evaluated.
@@ -28,6 +28,51 @@ FEATURE_LABELS = {
     "bigram_score": "Bigram score (mean log-probability)",
 }
 assert tuple(FEATURE_LABELS) == FEATURE_NAMES
+
+
+@dataclass(frozen=True)
+class Example:
+    """An input the demo offers as a button, with what it shows. Captions describe behaviour, not exact
+    verdict counts, because the verdicts come from whatever models are in models/."""
+
+    button: str
+    input: str
+    caption: str
+
+
+EXAMPLES = (
+    Example(
+        "DGA: all flag",
+        "https://cdn.18qj4q71dic8kz1kb0d791xx10of.co.uk/path",
+        "A zeus-newgoz domain, a family seen in training. The `cdn.` subdomain and the `co.uk` suffix are removed, "
+        "and the long, random, digit-heavy label that's left is the easiest kind for every detector to catch.",
+    ),
+    Example(
+        "Legitimate",
+        "www.google.com",
+        "A legitimate domain. The `www.` subdomain is removed, and `google` scores low with every detector.",
+    ),
+    Example(
+        "Unseen family: models split",
+        "a0157b3850819f1a75e15514a6a5d4bfef.com",
+        "dyre, a family held out of training. The character-level models (LSTM, 1D-CNN) catch it from local "
+        "digit-hex patterns. The feature-based models (Random Forest, XGBoost) miss it, because no training family "
+        "had features like these. The length-only baseline catches it only because every dyre label is 34 "
+        "characters long.",
+    ),
+    Example(
+        "Known miss",
+        "https://x7f9kq2.co.uk/path",
+        "It looks random, but no detector flags it. In training, short labels mixing letters and digits are "
+        "all legitimate (`api288o`, `go360iq`, ...), so `x7f9kq2` looks like a brand. See *Known limitation* "
+        "in the README.",
+    ),
+    Example(
+        "IP address",
+        "http://192.168.0.1/login",
+        "An IP address has no domain label, so there is nothing for a detector to score.",
+    ),
+)
 
 
 @dataclass(frozen=True)

@@ -10,11 +10,11 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-from dga.demo import classify, load_saved_detectors
+from dga.demo import EXAMPLES, classify, load_saved_detectors
 from dga.evaluation import TARGET_FPR
 
 ROOT = Path(__file__).resolve().parent.parent
-EXAMPLE = "https://x7f9kq2.malware-cdn.co.uk/path"
+EXAMPLE = EXAMPLES[0].input
 
 
 @st.cache_resource
@@ -46,7 +46,18 @@ if not saved:
     st.error("No saved detectors in models/. Train one first: `python scripts/03_train.py len 1`.")
     st.stop()
 
-raw = st.text_input("Domain, hostname or URL", placeholder=EXAMPLE)
+def use_example(text: str) -> None:
+    st.session_state["raw"] = text
+
+
+st.write("Or try an example:")
+for column, example in zip(st.columns(len(EXAMPLES)), EXAMPLES):
+    column.button(example.button, on_click=use_example, args=(example.input,), use_container_width=True)
+
+raw = st.text_input("Domain, hostname or URL", placeholder=EXAMPLE, key="raw")
+picked = next((e for e in EXAMPLES if e.input == raw), None)
+if picked is not None:
+    st.caption(f"**{picked.button}:** {picked.caption}")
 result = classify(raw, saved)
 if isinstance(result, str):
     if raw.strip():
